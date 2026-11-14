@@ -478,7 +478,7 @@ test_that("GeoParquet spatial output of multi-radius Network Reach and Betweenne
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE))
   m <- so_segments(30)
   attrs <- so_attributes(30)
-  attrs$nb_s_rs2_wweights_n <- seq_len(30)                 # a source column that a result column replaces
+  attrs$nb_s_rl80_rs2_wweights_n <- seq_len(30)                 # a source column that a result column replaces
   src <- so_write_gpq(file.path(dir, "net.parquet"), m, attrs, chunk = 7L)
   g <- axial_graph(src)
   original <- as.data.frame(rs_read_parquet(src, as_data_frame = FALSE))
@@ -490,18 +490,18 @@ test_that("GeoParquet spatial output of multi-radius Network Reach and Betweenne
   expect_true(anyNA(frame[[grep("^nc_", names(frame))[[1L]]]]))   # the table really contains nulls
   out <- file.path(dir, "between.parquet")
   # a source column named like a result column needs overwrite = TRUE, and nothing is created without it
-  expect_error(nm_between(g, r, "steps", norms, weights, spatial_output_file = out), "already exist in the source: nb_s_rs2_wweights_n")
+  expect_error(nm_between(g, r, "steps", norms, weights, spatial_output_file = out), "already exist in the source: nb_s_rl80_rs2_wweights_n")
   expect_false(file.exists(out))
   res <- nm_between(g, r, "steps", norms, weights, spatial_output_file = out, overwrite = TRUE)
   expect_s3_class(res, "pst_result_file")
   expect_true(res$spatial)
-  expect_identical(res$replaced, "nb_s_rs2_wweights_n")
+  expect_identical(res$replaced, "nb_s_rl80_rs2_wweights_n")
   result_names <- setdiff(names(frame), "line_id")
-  expect_identical(res$appended, setdiff(result_names, "nb_s_rs2_wweights_n"))
+  expect_identical(res$appended, setdiff(result_names, "nb_s_rl80_rs2_wweights_n"))
   expect_identical(so_leftovers(dir), character())
   back <- so_read(out, "geoparquet")
   source_names <- setdiff(names(rs_read_parquet(src, as_data_frame = FALSE)), "geometry")
-  expect_identical(back$names, c(source_names, setdiff(result_names, "nb_s_rs2_wweights_n")))
+  expect_identical(back$names, c(source_names, setdiff(result_names, "nb_s_rl80_rs2_wweights_n")))
   for (nm in result_names) nm_same_values(as.numeric(back$attrs[[nm]]), frame[[nm]], info = nm)   # exact values and the same nulls
   expect_identical(back$wkb, unclass(original$geometry))                                            # geometry byte for byte
   for (nm in setdiff(names(so_attributes(30)), character())) expect_identical(back$attrs[[nm]], original[[nm]])
