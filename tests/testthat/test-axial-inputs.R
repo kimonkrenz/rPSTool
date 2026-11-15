@@ -88,7 +88,7 @@ test_that("fresh junction seeds preserve native small-neighbourhood and multipli
   s <- axial_graph(matrix(c(0,0,1,0),1))
   empty <- network_integration(s, junctions=TRUE)$junctions
   expect_identical(nrow(empty),0L)
-  expect_identical(vapply(empty,typeof,""), c(junction_id="integer",x="double",y="double",nj_s_rg="double"))
+  expect_identical(vapply(empty,typeof,""), c(junction_id="integer",x="double",y="double",nj_s_g="double"))
   expect_identical(dim(axial_crossing_coords(s)),c(0L,2L))
 })
 

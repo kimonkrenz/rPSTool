@@ -33,7 +33,7 @@ test_that("the generic column spec honours the identifier column and the supplie
   one <- function(config) list(list(name = paste0("x_", rPSTool:::.pst_nm_radius(config)), role = "normalized",
                                     normalization = "std"))
   generic <- rPSTool:::.pst_multi_spec_from(plan, one)
-  expect_identical(generic$name, c("x_rw100", "x_rw200"))
+  expect_identical(generic$name, c("x_w100", "x_w200"))
   expect_identical(generic$radius, 1:2)
   expect_identical(generic$normalization, c("std", "std"))
   # the identifier column participates in the duplicate-name check

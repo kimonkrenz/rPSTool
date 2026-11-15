@@ -7,7 +7,7 @@
 # Components that do not apply to an analysis are omitted. Column names are labels, not a format to parse: the
 # `rpst:columns` manifest is authoritative.
 
-.pst_nm_radius_codes <- c(straight = "rl", walking = "rw", steps = "rs", angular = "ra", axmeter = "ram")
+.pst_nm_radius_codes <- c(straight = "l", walking = "w", steps = "s", angular = "a", axmeter = "am")
 
 # One decimal value in a name: the shortest decimal that reads back to the same native float (`.pst_radius_value_text()`),
 # 'p' for the decimal point and 'm' for a minus sign.
@@ -17,10 +17,10 @@
   if (x < 0) paste0("m", text) else text
 }
 
-# Every active radius restriction in the canonical order straight, walking, steps, angular, axmeter; "rg" when none.
+# Every active radius restriction in the canonical order straight, walking, steps, angular, axmeter; "g" (global) when none.
 # `radius` is a scalar pst_radius (or plain list of its fields), a steps number, or NULL.
 .pst_nm_radius <- function(radius) {
-  if (is.null(radius)) return("rg")
+  if (is.null(radius)) return("g")
   if (!is.list(radius)) radius <- list(steps = radius)
   radius <- unclass(radius)
   parts <- character()
@@ -29,7 +29,7 @@
     if (is.na(value)) next
     parts <- c(parts, paste0(.pst_nm_radius_codes[[field]], .pst_nm_num(value, field == "steps")))
   }
-  if (length(parts)) paste(parts, collapse = "_") else "rg"
+  if (length(parts)) paste(parts, collapse = "_") else "g"
 }
 
 # Weight identifiers that would collide with a built-in weighting code: `wl` is length weighting.
@@ -109,10 +109,12 @@
   paste(parts[!is.na(parts) & nzchar(parts)], collapse = "_")
 }
 
-# A column description: its name and the components it was built from (for the manifest).
-.pst_nm_col <- function(code, role, distance = "", radius = "rg", weight = "", norm = "", params = "",
-                        with_weight = TRUE, normalization = NULL, weight_name = NULL) {
-  list(name = .pst_nm_join(code, distance, radius, if (with_weight) weight, norm, params),
+# A column description: its name and the components it was built from (for the manifest). `distance` is the distance code of
+# the calculation and is always recorded in the manifest; `distance_in_name = FALSE` leaves it out of the column NAME only,
+# for analyses whose distance is fixed by the analysis itself (Angular Integration and Angular Choice).
+.pst_nm_col <- function(code, role, distance = "", radius = "g", weight = "", norm = "", params = "",
+                        with_weight = TRUE, normalization = NULL, weight_name = NULL, distance_in_name = TRUE) {
+  list(name = .pst_nm_join(code, if (distance_in_name) distance, radius, if (with_weight) weight, norm, params),
        role = role, code = code, distance = distance, radius = radius, weight = if (with_weight) weight else "",
        normalization = if (nzchar(norm)) normalization else NULL, parameters = params,
        weight_name = weight_name)
@@ -147,12 +149,12 @@
 # total_depth, [total_depth_weight], then one column per requested normalisation other than "none".
 .pst_nm_angular_choice <- function(radius, weighted, norms, threshold, precision) {
   r <- .pst_nm_radius(radius); w <- if (weighted) "wl" else ""; p <- .pst_nm_angular_params(threshold, precision)
-  cols <- list(.pst_nm_col("ac", "choice", "a", r, w, "n", p, normalization = "none"),
-               .pst_nm_col("nc", "node_count", "a", r, params = p, with_weight = FALSE),
-               .pst_nm_col("td", "total_depth", "a", r, params = p, with_weight = FALSE))
-  if (weighted) cols[[4L]] <- .pst_nm_col("tdw", "total_depth_weight", "a", r, w, params = p)
+  cols <- list(.pst_nm_col("ac", "choice", "a", r, w, "n", p, normalization = "none", distance_in_name = FALSE),
+               .pst_nm_col("nc", "node_count", "a", r, params = p, with_weight = FALSE, distance_in_name = FALSE),
+               .pst_nm_col("td", "total_depth", "a", r, params = p, with_weight = FALSE, distance_in_name = FALSE))
+  if (weighted) cols[[4L]] <- .pst_nm_col("tdw", "total_depth_weight", "a", r, w, params = p, distance_in_name = FALSE)
   for (n in setdiff(norms, "none"))
-    cols[[length(cols) + 1L]] <- .pst_nm_col("ac", "normalized", "a", r, w, .pst_nm_choice_norm[[n]], p, normalization = n)
+    cols[[length(cols) + 1L]] <- .pst_nm_col("ac", "normalized", "a", r, w, .pst_nm_choice_norm[[n]], p, normalization = n, distance_in_name = FALSE)
   cols
 }
 
@@ -162,12 +164,12 @@
   r <- .pst_nm_radius(radius); p <- .pst_nm_angular_params(threshold, precision)
   w <- if (weighted) "wl" else ""   # unweighted totals carry no weight component (see docs/output-naming.md)
   cols <- lapply(norms, function(n)
-    .pst_nm_col("ai", "integration", "a", r, if (weighted) "wl" else "", .pst_nm_integration_norm[[n]], p, normalization = n))
-  cols <- c(cols, list(.pst_nm_col("nc", "node_count", "a", r, params = p, with_weight = FALSE),
-                       .pst_nm_col("td", "total_depth", "a", r, params = p, with_weight = FALSE)))
+    .pst_nm_col("ai", "integration", "a", r, if (weighted) "wl" else "", .pst_nm_integration_norm[[n]], p, normalization = n, distance_in_name = FALSE))
+  cols <- c(cols, list(.pst_nm_col("nc", "node_count", "a", r, params = p, with_weight = FALSE, distance_in_name = FALSE),
+                       .pst_nm_col("td", "total_depth", "a", r, params = p, with_weight = FALSE, distance_in_name = FALSE)))
   if (weighted || weight_outputs)
-    cols <- c(cols, list(.pst_nm_col("tw", "total_weight", "a", r, w, params = p),
-                         .pst_nm_col("tdw", "total_depth_weight", "a", r, w, params = p)))
+    cols <- c(cols, list(.pst_nm_col("tw", "total_weight", "a", r, w, params = p, distance_in_name = FALSE),
+                         .pst_nm_col("tdw", "total_depth_weight", "a", r, w, params = p, distance_in_name = FALSE)))
   cols
 }
 
@@ -189,7 +191,7 @@
 .pst_nm_distance_codes <- c(straight = "l", walking = "w", steps = "s", angular = "a", axmeter = "am",
                             weights = "d", none = "")
 
-.pst_nm_betweenness_norm <- c(none = "n", standard = "s", freeman = "f", syntax = "y")
+.pst_nm_betweenness_norm <- c(none = "n", standard = "s", freeman = "f", syntax = "c")
 .pst_nm_network_betweenness <- function(radius, distance, normalization, weight, attraction) {
   r <- .pst_nm_radius(radius); d <- .pst_nm_distance_codes[[distance]]; code <- if (attraction) "at" else "nb"
   # PST skips origins whose effective weight is not positive and then writes neither count nor depth, so for weighted and
@@ -259,7 +261,9 @@
 #' @details
 #' Measures are named `<analysis>_<distance>_<radius>[_<weight>][_<normalisation>][_<parameters>]` and diagnostics
 #' `<diagnostic>_<distance>_<radius>[_<weight>][_<parameters>]`, in lower case with underscores. Components that do not
-#' apply are omitted. A scalar call and a multi-radius call name the same calculation identically.
+#' apply are omitted. Angular Integration and Angular Choice also omit the distance, because it is always angular
+#' (`ai_w3000_t`); analyses with a choice of distance keep its code (`nb_a_w800_n`). The `rpst:columns` manifest still records
+#' the angular distance of every angular column. A scalar call and a multi-radius call name the same calculation identically.
 #'
 #' * **Analysis:** `ni` Network Integration (`nj` its junction score), `nb` Network Betweenness, `at` Attraction
 #'   Betweenness (`network_betweenness()` with `attraction_points`), `ai` Angular Integration, `ac` Angular Choice (PST's
@@ -267,15 +271,15 @@
 #'   segment-group integration.
 #' * **Distance:** `a` angular, `w` walking, `s` steps, `l` straight line, `am` axmeter, `d` custom per-line cost.
 #'   Omitted where the analysis has none (Network Reach, segment groups, `distance = "none"`).
-#' * **Radius:** `rl`, `rw`, `rs`, `ra`, `ram` followed by the full value (`rw3000`, `rs3`, `rw0p5`; `p` is the decimal
+#' * **Radius:** `l`, `w`, `s`, `a`, `am` followed by the full value (`w3000`, `s3`, `w0p5`; `p` is the decimal
 #'   point and thousands are never abbreviated), every active restriction in the order straight, walking, steps,
-#'   angular, axmeter; `rg` when unrestricted.
+#'   angular, axmeter; `g` (global) when unrestricted.
 #' * **Weight:** none when unweighted (including the unit-weight totals of an unweighted Angular Integration), `wl`
 #'   length weighting, `w<name>` custom weights, named after the R object or data-frame column you pass (`weights = population`
 #'   gives `wpopulation`; anonymous vectors and calculations are errors), and `wo<name>` and `wd<name>` origin and destination
 #'   weights of [od_betweenness()], each named independently.
-#' * **Normalisation:** `t` Turner, `a` NAIN, `c` NACH, `h` Hillier, `s` standard, `f` Freeman, `y` Network Betweenness
-#'   `syntax`, `n` raw.
+#' * **Normalisation:** `t` Turner, `a` NAIN, `c` NACH, `h` Hillier, `s` standard, `f` Freeman, `n` raw. `c` is the NACH transformation (`normalization = "syntax"`) of both Angular Choice
+#'   and Network or Attraction Betweenness; `a` is NAIN (Angular Integration `syntax`).
 #' * **Diagnostics:** `nc` node count, `td` total depth, `tw` total weight, `tdw` total depth weight, `rc` reached
 #'   count, `rln` reached length, `rca` reached area, `di` destination index; `anc` and `atd` are the node count and total
 #'   depth of Attraction Betweenness. The diagnostics of weighted runs carry the weight component,
@@ -284,8 +288,8 @@
 #'   `angle_precision`, `or<x>` `origin`, `dc<x>` `decay`, `dk<v>` `decay_constant`, `ds<x>` `distribution`, `cl<x>`
 #'   `collection`, `pe<v>` `point_edge_weight`, `pi<v>` `polygon_point_interval`, `dm<x>` `destination_mode`.
 #'
-#' For example, `ai_a_rw3000_t` is Angular Integration with angular distance, a 3000 walking radius and Turner
-#' normalisation, and `ac_a_rw3000_c_at12` is Angular Choice with NACH normalisation and `angle_threshold = 12`.
+#' For example, `ai_w3000_t` is Angular Integration with angular distance, a 3000 walking radius and Turner
+#' normalisation, and `ac_w3000_c_at12` is Angular Choice with NACH normalisation and `angle_threshold = 12`.
 #'
 #' @section Naming custom weights:
 #' Custom weights are named in the result columns (`..._wpopulation_...`) after the R expression you supply, so no extra

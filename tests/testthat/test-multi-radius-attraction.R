@@ -90,8 +90,8 @@ test_that("Attraction Reach: every radius column equals the scalar call, for eve
   }
   # radius-major, in the supplied order, with the scalar names
   m <- attraction_reach(g, a, analysis_radius(walking = c(8, 3, 20)), distance = "walking")
-  expect_identical(names(m), c("origin_id", "ar_w_rw8", "ar_w_rw3", "ar_w_rw20"))
-  expect_identical(vapply(m, typeof, ""), c(origin_id = "integer", ar_w_rw8 = "double", ar_w_rw3 = "double", ar_w_rw20 = "double"))
+  expect_identical(names(m), c("origin_id", "ar_w_w8", "ar_w_w3", "ar_w_w20"))
+  expect_identical(vapply(m, typeof, ""), c(origin_id = "integer", ar_w_w8 = "double", ar_w_w3 = "double", ar_w_w20 = "double"))
 })
 
 test_that("Attraction Reach keeps every option under several radii: values, decay, polygons, distribution, collection", {
@@ -137,9 +137,9 @@ test_that("Attraction Distance: every radius column equals the scalar call, with
       na_dist(g, a, cfg, origin, d, destination_indices = di, line_weights = if (d == "weights") wts))
   }
   m <- attraction_distance(g, a, analysis_radius(walking = c(8, 3)), distance = "walking")
-  expect_identical(names(m), c("origin_id", "ad_w_rw8", "di_w_rw8", "ad_w_rw3", "di_w_rw3"))
-  expect_identical(vapply(m, typeof, ""), c(origin_id = "integer", ad_w_rw8 = "double", di_w_rw8 = "integer", ad_w_rw3 = "double", di_w_rw3 = "integer"))
-  expect_true(any(m$di_w_rw3 == -1L) || any(m$ad_w_rw3 == -1))   # unreachable origins keep PST's -1, unchanged
+  expect_identical(names(m), c("origin_id", "ad_w_w8", "di_w_w8", "ad_w_w3", "di_w_w3"))
+  expect_identical(vapply(m, typeof, ""), c(origin_id = "integer", ad_w_w8 = "double", di_w_w8 = "integer", ad_w_w3 = "double", di_w_w3 = "integer"))
+  expect_true(any(m$di_w_w3 == -1L) || any(m$ad_w_w3 == -1))   # unreachable origins keep PST's -1, unchanged
   # polygons, point edge cost, and straight distance with a straight vector
   polys <- na_distance_polygons <- na_polygons()
   for (origin in c("lines", "points", "point_groups")) {
@@ -172,7 +172,7 @@ test_that("OD Betweenness: every radius column equals the scalar call for each d
       na_od(g, origins, cfg, distance = distance, destination_mode = mode, origin_weights = ow_arg, destination_weights = dw_arg), "line_id")
   }
   m <- od_betweenness(g, origins, analysis_radius(walking = c(8, 3)))
-  expect_identical(names(m), c("line_id", "od_w_rw8", "od_w_rw3"))
+  expect_identical(names(m), c("line_id", "od_w_w8", "od_w_w3"))
   # no origins, and a graph without destinations, give PST's written scores for each radius
   r <- analysis_radius(steps = c(1, 2))
   empty <- matrix(numeric(), 0, 2)
@@ -189,7 +189,7 @@ test_that("one radius keeps the scalar schema and shape for all three analyses",
                    od_betweenness(g, o, analysis_radius(walking = 8))))
     expect_null(attr(res, "rpst_manifest"))
   expect_identical(names(attraction_distance(g, a, analysis_radius(walking = 8), distance = "walking")),
-                   c("origin_id", "ad_w_rw8", "di_w_rw8"))
+                   c("origin_id", "ad_w_w8", "di_w_w8"))
   expect_identical(attraction_reach(g, a, analysis_radius(walking = c(8)), distance = "walking"),
                    attraction_reach(g, a, analysis_radius(walking = 8), distance = "walking"))
 })
@@ -206,7 +206,7 @@ test_that("the multi-result manifest describes every column, including the weigh
   cols <- attr(man$columns, "cols")
   expect_identical(vapply(cols, function(x) x$weight_name, ""), rep("attraction_values", 2L))
   expect_identical(vapply(cols, function(x) x$distance, ""), rep("w", 2L))
-  expect_identical(vapply(cols, function(x) x$radius, ""), c("rw20_rs1", "rw20_rs2"))
+  expect_identical(vapply(cols, function(x) x$radius, ""), c("w20_s1", "w20_s2"))
   ad <- na_dist(g, a, r, distance = "weights", line_weights = wts)
   expect_identical(attr(attr(ad, "rpst_manifest")$columns, "cols")[[1L]]$weight_name, "line_weights")
   expect_identical(attr(ad, "rpst_manifest")$columns$role, rep(c("attraction_distance", "destination_index"), 2L))
@@ -400,8 +400,8 @@ test_that("FlatGeobuf spatial output of the three multi-radius analyses equals t
   # destination indices are signed integers (-1 = none) in the file, exactly as in memory
   d <- attraction_distance(g, a, analysis_radius(steps = c(1, 3, 5)), "lines", "steps")
   back <- so_read(file.path(dir, "distance.fgb"), "flatgeobuf")
-  expect_identical(as.integer(back$attrs[["di_s_rs1"]]), d[["di_s_rs1"]])
-  expect_true(any(d[["di_s_rs1"]] == -1L))
+  expect_identical(as.integer(back$attrs[["di_s_s1"]]), d[["di_s_s1"]])
+  expect_true(any(d[["di_s_s1"]] == -1L))
   # a scalar call keeps the scalar schema
   out <- file.path(dir, "scalar.fgb")
   attraction_distance(g, a, analysis_radius(steps = 2), spatial_output_file = out)

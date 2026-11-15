@@ -6,46 +6,46 @@ cols <- function(x) setdiff(names(x), c("segment_id", "line_id", "origin_id", "g
 
 test_that("radius components use full values in the canonical order", {
   nm <- rPSTool:::.pst_nm_radius
-  expect_identical(nm(NULL), "rg")
-  expect_identical(nm(analysis_radius()), "rg")
-  expect_identical(nm(analysis_radius(walking = 3000)), "rw3000")
-  expect_identical(nm(analysis_radius(walking = 0.5)), "rw0p5")
-  expect_identical(nm(analysis_radius(walking = 1e4)), "rw10000")        # never abbreviated
-  expect_identical(nm(3L), "rs3")
+  expect_identical(nm(NULL), "g")
+  expect_identical(nm(analysis_radius()), "g")
+  expect_identical(nm(analysis_radius(walking = 3000)), "w3000")
+  expect_identical(nm(analysis_radius(walking = 0.5)), "w0p5")
+  expect_identical(nm(analysis_radius(walking = 1e4)), "w10000")        # never abbreviated
+  expect_identical(nm(3L), "s3")
   expect_identical(nm(analysis_radius(axmeter = 1000, angular = 180, steps = 3, walking = 400, straight = 500)),
-                   "rl500_rw400_rs3_ra180_ram1000")
+                   "l500_w400_s3_a180_am1000")
   expect_identical(nm(analysis_radius(angular = 180, walking = 3000, steps = 3)), nm(analysis_radius(steps = 3, walking = 3000, angular = 180)))
-  expect_identical(nm(analysis_radius(walking = 0)), "rw0")
+  expect_identical(nm(analysis_radius(walking = 0)), "w0")
 })
 
 test_that("Angular Integration and Angular Choice follow the documented examples", {
   g <- naming_segments(); r <- analysis_radius(walking = 3000)
-  expect_identical(cols(rPSTool::angular_integration(g, radius = r)), c("ai_a_rw3000_t", "nc_a_rw3000", "td_a_rw3000"))
-  expect_identical(cols(rPSTool::angular_integration(g, radius = r, normalization = "syntax")), c("ai_a_rw3000_a", "nc_a_rw3000", "td_a_rw3000"))
-  expect_identical(cols(rPSTool::angular_integration(g, steps = 3))[1L], "ai_a_rs3_t")
-  expect_identical(cols(rPSTool::angular_integration(g, radius = r, normalization = "hillier"))[1L], "ai_a_rw3000_h")
+  expect_identical(cols(rPSTool::angular_integration(g, radius = r)), c("ai_w3000_t", "nc_w3000", "td_w3000"))
+  expect_identical(cols(rPSTool::angular_integration(g, radius = r, normalization = "syntax")), c("ai_w3000_a", "nc_w3000", "td_w3000"))
+  expect_identical(cols(rPSTool::angular_integration(g, steps = 3))[1L], "ai_s3_t")
+  expect_identical(cols(rPSTool::angular_integration(g, radius = r, normalization = "hillier"))[1L], "ai_w3000_h")
   expect_identical(cols(rPSTool::angular_integration(g, radius = r, weigh_by_length = TRUE, normalization = "syntax")),
-                   c("ai_a_rw3000_wl_a", "nc_a_rw3000", "td_a_rw3000", "tw_a_rw3000_wl", "tdw_a_rw3000_wl"))
+                   c("ai_w3000_wl_a", "nc_w3000", "td_w3000", "tw_w3000_wl", "tdw_w3000_wl"))
   # unweighted diagnostics are named by analysis, distance and radius alone: no placeholder weight code
-  expect_identical(cols(rPSTool::angular_integration(g, radius = r, weight_outputs = TRUE))[4:5], c("tw_a_rw3000", "tdw_a_rw3000"))
-  expect_identical(cols(rPSTool::angular_choice(g, radius = r)), c("ac_a_rw3000_n", "nc_a_rw3000", "td_a_rw3000"))
-  expect_identical(cols(rPSTool::angular_choice(g, radius = r, normalization = "syntax"))[4L], "ac_a_rw3000_c")
+  expect_identical(cols(rPSTool::angular_integration(g, radius = r, weight_outputs = TRUE))[4:5], c("tw_w3000", "tdw_w3000"))
+  expect_identical(cols(rPSTool::angular_choice(g, radius = r)), c("ac_w3000_n", "nc_w3000", "td_w3000"))
+  expect_identical(cols(rPSTool::angular_choice(g, radius = r, normalization = "syntax"))[4L], "ac_w3000_c")
   expect_identical(cols(rPSTool::angular_choice(g, radius = r, normalization = c("turner", "standard", "syntax")))[4:6],
-                   c("ac_a_rw3000_t", "ac_a_rw3000_s", "ac_a_rw3000_c"))
+                   c("ac_w3000_t", "ac_w3000_s", "ac_w3000_c"))
   expect_identical(cols(rPSTool::angular_choice(g, radius = r, weigh_by_length = TRUE)),
-                   c("ac_a_rw3000_wl_n", "nc_a_rw3000", "td_a_rw3000", "tdw_a_rw3000_wl"))
+                   c("ac_w3000_wl_n", "nc_w3000", "td_w3000", "tdw_w3000_wl"))
 })
 
 test_that("non-default angular parameters are suffixes; defaults, even when explicit, are omitted", {
   g <- naming_segments(); r <- analysis_radius(walking = 3000)
   one <- function(...) cols(rPSTool::angular_choice(g, radius = r, normalization = "syntax", ...))[4L]
-  expect_identical(one(), "ac_a_rw3000_c")
-  expect_identical(one(angle_threshold = 0, angle_precision = 1), "ac_a_rw3000_c")
-  expect_identical(one(angle_threshold = 12), "ac_a_rw3000_c_at12")
-  expect_identical(one(angle_precision = 3), "ac_a_rw3000_c_ap3")
-  expect_identical(one(angle_precision = 3, angle_threshold = 12), "ac_a_rw3000_c_at12_ap3")
-  expect_identical(one(angle_threshold = 12.5), "ac_a_rw3000_c_at12p5")
-  expect_identical(cols(rPSTool::angular_choice(g, radius = r, angle_threshold = 12))[2:3], c("nc_a_rw3000_at12", "td_a_rw3000_at12"))
+  expect_identical(one(), "ac_w3000_c")
+  expect_identical(one(angle_threshold = 0, angle_precision = 1), "ac_w3000_c")
+  expect_identical(one(angle_threshold = 12), "ac_w3000_c_at12")
+  expect_identical(one(angle_precision = 3), "ac_w3000_c_ap3")
+  expect_identical(one(angle_precision = 3, angle_threshold = 12), "ac_w3000_c_at12_ap3")
+  expect_identical(one(angle_threshold = 12.5), "ac_w3000_c_at12p5")
+  expect_identical(cols(rPSTool::angular_choice(g, radius = r, angle_threshold = 12))[2:3], c("nc_w3000_at12", "td_w3000_at12"))
 })
 
 test_that("scalar and multi-radius calls name the same calculation identically", {
@@ -60,46 +60,46 @@ test_that("scalar and multi-radius calls name the same calculation identically",
   }
   multi <- rPSTool::angular_integration(g, radius = analysis_radius(steps = c(1, 2)), normalization = c("turner", "syntax", "hillier"))
   one <- rPSTool::angular_integration(g, steps = 2, normalization = "hillier")
-  expect_identical(multi[["ai_a_rs2_h"]], one[["ai_a_rs2_h"]])
+  expect_identical(multi[["ai_s2_h"]], one[["ai_s2_h"]])
   expect_identical(anyDuplicated(names(multi)), 0L)
-  expect_identical(names(rPSTool::angular_choice(g, analysis_radius(walking = c(8, 3))))[2L], "ac_a_rw8_n")   # requested order kept
+  expect_identical(names(rPSTool::angular_choice(g, analysis_radius(walking = c(8, 3))))[2L], "ac_w8_n")   # requested order kept
 })
 
 test_that("axial analyses are named as documented", {
   a <- naming_axial()
-  expect_identical(cols(rPSTool::network_integration(a, steps = 2)), c("ni_s_rs2", "nc_s_rs2", "td_s_rs2"))
-  expect_identical(cols(rPSTool::network_integration(a)), c("ni_s_rg", "nc_s_rg", "td_s_rg"))
-  expect_identical(names(rPSTool::network_integration(a, steps = 2, junctions = TRUE)$junctions)[4L], "nj_s_rs2")
-  expect_identical(cols(rPSTool::network_reach(a, analysis_radius(straight = 500, walking = 400))), c("rc_rl500_rw400", "rln_rl500_rw400", "rca_rl500_rw400"))
+  expect_identical(cols(rPSTool::network_integration(a, steps = 2)), c("ni_s_s2", "nc_s_s2", "td_s_s2"))
+  expect_identical(cols(rPSTool::network_integration(a)), c("ni_s_g", "nc_s_g", "td_s_g"))
+  expect_identical(names(rPSTool::network_integration(a, steps = 2, junctions = TRUE)$junctions)[4L], "nj_s_s2")
+  expect_identical(cols(rPSTool::network_reach(a, analysis_radius(straight = 500, walking = 400))), c("rc_l500_w400", "rln_l500_w400", "rca_l500_w400"))
   expect_identical(names(rPSTool::network_reach(a, origins = rbind(c(0.5, 0)), radius = analysis_radius(walking = 5)))[1L], "origin_id")
   r <- analysis_radius(walking = 800)
   expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", normalization = "freeman")),
-                   c("nb_w_rw800_n", "nc_w_rw800", "td_w_rw800", "nb_w_rw800_f"))
-  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", normalization = "syntax"))[4L], "nb_w_rw800_y")
-  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "steps", normalization = "standard"))[4L], "nb_s_rw800_s")
-  expect_identical(cols(rPSTool::network_betweenness(a, r, attraction_points = rbind(c(0.5, 0.5)), distance = "walking"))[1L], "at_w_rw800_n")
+                   c("nb_w_w800_n", "nc_w_w800", "td_w_w800", "nb_w_w800_f"))
+  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", normalization = "syntax"))[4L], "nb_w_w800_c")
+  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "steps", normalization = "standard"))[4L], "nb_s_w800_s")
+  expect_identical(cols(rPSTool::network_betweenness(a, r, attraction_points = rbind(c(0.5, 0.5)), distance = "walking"))[1L], "at_w_w800_n")
   pts <- rbind(c(0.5, 0.5))
-  expect_identical(cols(rPSTool::attraction_reach(a, pts, r, distance = "walking")), "ar_w_rw800")
-  expect_identical(cols(rPSTool::attraction_reach(a, pts, distance = "none")), "ar_rg")
-  expect_identical(cols(rPSTool::attraction_distance(a, pts, r, distance = "walking")), c("ad_w_rw800", "di_w_rw800"))
-  expect_identical(cols(rPSTool::attraction_distance(a, pts, r, distance = "walking", destination_indices = FALSE)), "ad_w_rw800")
-  expect_identical(cols(rPSTool::od_betweenness(a, rbind(c(0.2, 0)), r)), "od_w_rw800")
+  expect_identical(cols(rPSTool::attraction_reach(a, pts, r, distance = "walking")), "ar_w_w800")
+  expect_identical(cols(rPSTool::attraction_reach(a, pts, distance = "none")), "ar_g")
+  expect_identical(cols(rPSTool::attraction_distance(a, pts, r, distance = "walking")), c("ad_w_w800", "di_w_w800"))
+  expect_identical(cols(rPSTool::attraction_distance(a, pts, r, distance = "walking", destination_indices = FALSE)), "ad_w_w800")
+  expect_identical(cols(rPSTool::od_betweenness(a, rbind(c(0.2, 0)), r)), "od_w_w800")
   s <- naming_segments(); gg <- rPSTool::segment_group_graph(s, seq_len(s$n_segments))
-  expect_identical(cols(rPSTool::segment_group_integration(gg, analysis_radius(steps = 1))), c("gi_rs1", "nc_rs1", "td_rs1"))
+  expect_identical(cols(rPSTool::segment_group_integration(gg, analysis_radius(steps = 1))), c("gi_s1", "nc_s1", "td_s1"))
 })
 
 test_that("attraction and OD parameters appear only when they differ from the defaults", {
   a <- naming_axial(); pts <- rbind(c(0.5, 0.5)); r <- analysis_radius(walking = 800)
   nm <- function(...) cols(rPSTool::attraction_reach(a, pts, r, distance = "walking", ...))
-  expect_identical(nm(decay = "constant", decay_constant = 0, distribution = "divide", collection = "mean"), "ar_w_rw800")
-  expect_identical(nm(decay = "power"), "ar_w_rw800_dcp")                       # decay_constant NULL = the default 1
-  expect_identical(nm(decay = "power", decay_constant = 1), "ar_w_rw800_dcp")
-  expect_identical(nm(decay = "power", decay_constant = 2), "ar_w_rw800_dcp_dk2")
-  expect_identical(nm(decay_constant = 1.5), "ar_w_rw800_dk1p5")
-  expect_identical(nm(collection = "sum", distribution = "copy"), "ar_w_rw800_dsc_cls")
-  expect_identical(cols(rPSTool::attraction_distance(a, pts, r, distance = "walking", point_edge_weight = 2))[1L], "ad_w_rw800_pe2")
-  expect_identical(cols(rPSTool::od_betweenness(a, rbind(c(0.2, 0)), r, destination_mode = "closest")), "od_w_rw800_dmc")
-  expect_identical(cols(rPSTool::attraction_reach(a, pts, r, origin = "points", distance = "walking")), "ar_w_rw800_orp")
+  expect_identical(nm(decay = "constant", decay_constant = 0, distribution = "divide", collection = "mean"), "ar_w_w800")
+  expect_identical(nm(decay = "power"), "ar_w_w800_dcp")                       # decay_constant NULL = the default 1
+  expect_identical(nm(decay = "power", decay_constant = 1), "ar_w_w800_dcp")
+  expect_identical(nm(decay = "power", decay_constant = 2), "ar_w_w800_dcp_dk2")
+  expect_identical(nm(decay_constant = 1.5), "ar_w_w800_dk1p5")
+  expect_identical(nm(collection = "sum", distribution = "copy"), "ar_w_w800_dsc_cls")
+  expect_identical(cols(rPSTool::attraction_distance(a, pts, r, distance = "walking", point_edge_weight = 2))[1L], "ad_w_w800_pe2")
+  expect_identical(cols(rPSTool::od_betweenness(a, rbind(c(0.2, 0)), r, destination_mode = "closest")), "od_w_w800_dmc")
+  expect_identical(cols(rPSTool::attraction_reach(a, pts, r, origin = "points", distance = "walking")), "ar_w_w800_orp")
 })
 
 # Weight names are inferred from the expression passed to the weight argument, so these tests build real calls.
@@ -116,17 +116,17 @@ bet_name <- function(weights_expr, ..., env = parent.frame()) {
 
 test_that("weights are named after the R object or data-frame column passed", {
   population <- c(1, 2)
-  expect_identical(bet_name(quote(population)), "at_w_rw800_wpopulation_n")
+  expect_identical(bet_name(quote(population)), "at_w_w800_wpopulation_n")
   d <- data.frame(population = c(1, 2), jobs = c(3, 4))
-  expect_identical(bet_name(quote(d$population), d = d), "at_w_rw800_wpopulation_n")
-  expect_identical(bet_name(quote(d[["jobs"]]), d = d), "at_w_rw800_wjobs_n")
-  expect_identical(bet_name(quote(d$"jobs"), d = d), "at_w_rw800_wjobs_n")
+  expect_identical(bet_name(quote(d$population), d = d), "at_w_w800_wpopulation_n")
+  expect_identical(bet_name(quote(d[["jobs"]]), d = d), "at_w_w800_wjobs_n")
+  expect_identical(bet_name(quote(d$"jobs"), d = d), "at_w_w800_wjobs_n")
   # a name assigned first is the only way to use a calculated or anonymous vector
   population_thousands <- d$population / 1000
-  expect_identical(bet_name(quote(population_thousands)), "at_w_rw800_wpopulation_thousands_n")
+  expect_identical(bet_name(quote(population_thousands)), "at_w_w800_wpopulation_thousands_n")
   # weights given positionally are named too
   a <- naming_axial(); r <- analysis_radius(walking = 800); p <- rbind(c(0.5, 0.5), c(1.5, 0.5)); jobs <- c(1, 2)
-  expect_identical(cols(rPSTool::network_betweenness(a, r, "walking", "none", jobs, p))[1L], "at_w_rw800_wjobs_n")
+  expect_identical(cols(rPSTool::network_betweenness(a, r, "walking", "none", jobs, p))[1L], "at_w_w800_wjobs_n")
 })
 
 test_that("anonymous vectors and calculated expressions are rejected before any computation", {
@@ -150,23 +150,23 @@ test_that("a wrapper function names the weights after its own variable; this is 
   a <- naming_axial(); r <- analysis_radius(walking = 800); pts <- rbind(c(0.5, 0.5), c(1.5, 0.5))
   wrapper <- function(w) cols(rPSTool::network_betweenness(a, r, distance = "walking", attraction_points = pts, weights = w))[1L]
   population <- c(1, 2)
-  expect_identical(wrapper(population), "at_w_rw800_ww_n")          # the wrapper's formal, not the caller's object
+  expect_identical(wrapper(population), "at_w_w800_ww_n")          # the wrapper's formal, not the caller's object
   forward <- function(...) cols(rPSTool::network_betweenness(a, r, distance = "walking", attraction_points = pts, ...))[1L]
-  expect_identical(forward(weights = population), "at_w_rw800_wpopulation_n")   # `...` keeps the caller's expression
+  expect_identical(forward(weights = population), "at_w_w800_wpopulation_n")   # `...` keeps the caller's expression
 })
 
 test_that("weight names are normalised automatically", {
   for (n in c("Jobs 2021", "Jobs-2021", "Jobs/2021", "Jobs  2021", "JOBS 2021", " jobs_2021 ", "Jobs (2021)", "jobs_2021"))
-    expect_identical(bet_name(as.name(n), env = list2env(stats::setNames(list(c(1, 2)), n))), "at_w_rw800_wjobs_2021_n", info = n)
-  expect_identical(bet_name(quote(Population), Population = c(1, 2)), "at_w_rw800_wpopulation_n")
-  expect_identical(bet_name(as.name("Population (%)"), `Population (%)` = c(1, 2)), "at_w_rw800_wpopulation_n")
-  expect_identical(bet_name(quote(wjobs_2021), wjobs_2021 = c(1, 2)), "at_w_rw800_wwjobs_2021_n")   # the prefix is always added
+    expect_identical(bet_name(as.name(n), env = list2env(stats::setNames(list(c(1, 2)), n))), "at_w_w800_wjobs_2021_n", info = n)
+  expect_identical(bet_name(quote(Population), Population = c(1, 2)), "at_w_w800_wpopulation_n")
+  expect_identical(bet_name(as.name("Population (%)"), `Population (%)` = c(1, 2)), "at_w_w800_wpopulation_n")
+  expect_identical(bet_name(quote(wjobs_2021), wjobs_2021 = c(1, 2)), "at_w_w800_wwjobs_2021_n")   # the prefix is always added
   # Non-ASCII letters are not in [a-z0-9_]. enc2native() gives the string as this session represents it (the
   # accented letter in a UTF-8 session, R's "<U+00E9>" escape in a non-UTF-8 one), which is what a user's symbol
   # would be; it avoids R's own as.name()/environment warning about an unrepresentable character.
   accented <- enc2native(paste0("caf", intToUtf8(233L), " x"))
-  expect_identical(bet_name(as.name(accented), env = list2env(stats::setNames(list(c(1, 2)), accented))), "at_w_rw800_wcaf_x_n")
-  expect_identical(bet_name(quote(a.b.c), a.b.c = c(1, 2)), "at_w_rw800_wa_b_c_n")
+  expect_identical(bet_name(as.name(accented), env = list2env(stats::setNames(list(c(1, 2)), accented))), "at_w_w800_wcaf_x_n")
+  expect_identical(bet_name(quote(a.b.c), a.b.c = c(1, 2)), "at_w_w800_wa_b_c_n")
   # only a name with no letter or digit left is an error, and `l` would read as length weighting
   for (n in c("!!", "---", "(%)", "_"))
     expect_error(bet_name(as.name(n), env = list2env(stats::setNames(list(c(1, 2)), n))), "no letter or digit", info = n)
@@ -177,11 +177,11 @@ test_that("weight names are normalised automatically", {
 test_that("all four custom-weight APIs infer names, and origin and destination are independent", {
   a <- naming_axial(); r <- analysis_radius(walking = 800); pts <- rbind(c(0.5, 0.5)); o <- rbind(c(0.2, 0))
   capacity <- 1; travel_cost <- rep(1, 3); population <- 1; jobs <- rep(1, 2)
-  expect_identical(cols(rPSTool::attraction_reach(a, pts, r, distance = "walking", attraction_values = capacity)), "ar_w_rw800_wcapacity")
-  expect_identical(cols(rPSTool::attraction_distance(a, pts, distance = "weights", line_weights = travel_cost))[1L], "ad_d_rg_wtravel_cost")
-  expect_identical(cols(rPSTool::od_betweenness(a, o, r, origin_weights = population, destination_weights = jobs)), "od_w_rw800_wopopulation_wdjobs")
-  expect_identical(cols(rPSTool::od_betweenness(a, o, r, origin_weights = population)), "od_w_rw800_wopopulation")
-  expect_identical(cols(rPSTool::od_betweenness(a, o, r, destination_weights = jobs)), "od_w_rw800_wdjobs")
+  expect_identical(cols(rPSTool::attraction_reach(a, pts, r, distance = "walking", attraction_values = capacity)), "ar_w_w800_wcapacity")
+  expect_identical(cols(rPSTool::attraction_distance(a, pts, distance = "weights", line_weights = travel_cost))[1L], "ad_d_g_wtravel_cost")
+  expect_identical(cols(rPSTool::od_betweenness(a, o, r, origin_weights = population, destination_weights = jobs)), "od_w_w800_wopopulation_wdjobs")
+  expect_identical(cols(rPSTool::od_betweenness(a, o, r, origin_weights = population)), "od_w_w800_wopopulation")
+  expect_identical(cols(rPSTool::od_betweenness(a, o, r, destination_weights = jobs)), "od_w_w800_wdjobs")
   # one anonymous vector is enough to fail, and the message is the same
   msg <- "Cannot infer a weight name"
   expect_error(rPSTool::od_betweenness(a, o, r, origin_weights = population, destination_weights = rep(1, 2)), msg)
@@ -206,17 +206,17 @@ test_that("the original inferred name is recorded in the metadata manifest, not 
   expect_match(json, "Jobs 2021", fixed = TRUE)
   g <- naming_axial(); population <- c(1, 2, 3)
   res <- rPSTool::network_betweenness(g, analysis_radius(walking = 800), distance = "walking", weights = population)
-  expect_identical(cols(res), c("nb_w_rw800_wpopulation_n", "nc_w_rw800_wpopulation", "td_w_rw800_wpopulation"))
+  expect_identical(cols(res), c("nb_w_w800_wpopulation_n", "nc_w_w800_wpopulation", "td_w_w800_wpopulation"))
 })
 
 test_that("unweighted analyses carry no weight component; weighted diagnostics are tagged", {
   a <- naming_axial(); r <- analysis_radius(walking = 800); pop <- c(1, 2, 3)
-  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking")), c("nb_w_rw800_n", "nc_w_rw800", "td_w_rw800"))
+  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking")), c("nb_w_w800_n", "nc_w_w800", "td_w_w800"))
   expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", weights = pop)),
-                   c("nb_w_rw800_wpop_n", "nc_w_rw800_wpop", "td_w_rw800_wpop"))
+                   c("nb_w_w800_wpop_n", "nc_w_w800_wpop", "td_w_w800_wpop"))
   expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", attraction_points = rbind(c(0.5, 0.5)))),
-                   c("at_w_rw800_n", "anc_w_rw800", "atd_w_rw800"))
-  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", weights = NULL)), c("nb_w_rw800_n", "nc_w_rw800", "td_w_rw800"))
+                   c("at_w_w800_n", "anc_w_w800", "atd_w_w800"))
+  expect_identical(cols(rPSTool::network_betweenness(a, r, distance = "walking", weights = NULL)), c("nb_w_w800_n", "nc_w_w800", "td_w_w800"))
 })
 
 test_that("weights do not change the numerical results, only the names", {
@@ -259,6 +259,9 @@ test_that("the file route and the data frame use the same names, and the metadat
   expect_identical(vapply(manifest, function(x) x$name, ""), cols(memory))
   expect_identical(manifest[[4L]]$normalization, "syntax")
   expect_identical(manifest[[4L]]$parameters, "at5")
+  # the name omits the angular distance, the manifest records it for every column
+  expect_identical(vapply(manifest, function(x) x$distance, ""), rep("a", length(manifest)))
+  expect_identical(vapply(manifest, function(x) x$radius, ""), rep("w30", length(manifest)))
 })
 
 test_that("every result column's manifest entry serialises, including OD Betweenness with both weights", {
@@ -267,8 +270,69 @@ test_that("every result column's manifest entry serialises, including OD Between
   json <- rPSTool:::.pst_json(rPSTool:::.pst_nm_manifest(cols))
   expect_match(json, "origin: Pop 1; destination: jobs", fixed = TRUE)
   parsed <- jsonlite::fromJSON(json, simplifyVector = FALSE)
-  expect_identical(parsed[[1L]]$name, "od_w_rw800_wopop_1_wdjobs")
+  expect_identical(parsed[[1L]]$name, "od_w_w800_wopop_1_wdjobs")
   for (w in list(list(NULL, NULL), list("a", NULL), list(NULL, "b")))
     expect_no_error(rPSTool:::.pst_json(rPSTool:::.pst_nm_manifest(rPSTool:::.pst_nm_od_betweenness(r, "walking", "closest",
       list(code = if (!is.null(w[[1]])) "woa" else "", name = w[[1]]), list(code = if (!is.null(w[[2]])) "wdb" else "", name = w[[2]])))))
+})
+
+test_that("the angular analyses omit the distance from the name but keep it in the manifest; other analyses keep their distance code", {
+  r <- analysis_radius(walking = 3000)
+  angular <- c(rPSTool:::.pst_nm_angular_choice(r, TRUE, c("none", "turner", "syntax"), 0, 1),
+               rPSTool:::.pst_nm_angular_integration(r, TRUE, TRUE, c("turner", "syntax", "hillier"), 0, 1))
+  for (col in angular) {
+    expect_identical(col$distance, "a", info = col$name)                       # the analytical distance is recorded ...
+    expect_false(grepl("_a_", col$name, fixed = TRUE), info = col$name)         # ... but is not part of the name
+    expect_match(col$name, "^(ac|ai|nc|td|tw|tdw)_w3000", info = col$name)
+  }
+  # the serialised manifest carries it too
+  manifest <- jsonlite::fromJSON(rPSTool:::.pst_json(rPSTool:::.pst_nm_manifest(angular)), simplifyVector = FALSE)
+  expect_identical(vapply(manifest, function(x) x$distance, ""), rep("a", length(angular)))
+  # a multi-radius frame keeps the full column descriptions
+  g <- naming_segments()
+  frame <- rPSTool::angular_choice(g, analysis_radius(walking = c(2, 3)), normalization = c("none", "syntax"))
+  described <- attr(attr(frame, "rpst_manifest")$columns, "cols")
+  expect_identical(vapply(described, function(x) x$distance, ""), rep("a", 8L))
+  expect_identical(vapply(described, function(x) x$radius, ""), rep(c("w2", "w3"), each = 4L))
+  # analyses where the distance is a choice keep its code, angular distance included
+  a <- naming_axial(); pts <- rbind(c(0.2, 0.1), c(1.8, 0.2))
+  expect_identical(cols(rPSTool::network_betweenness(a, analysis_radius(walking = 800), distance = "angular"))[1:3],
+                   c("nb_a_w800_n", "nc_a_w800", "td_a_w800"))
+  expect_identical(cols(rPSTool::attraction_reach(a, pts, analysis_radius(walking = 800), distance = "angular")), "ar_a_w800")
+})
+
+test_that("the three naming simplifications hold through the real functions", {
+  g <- naming_segments(); a <- naming_axial(); pts <- rbind(c(0.2, 0.1), c(1.8, 0.2))
+  # radius codes carry no r prefix and an unrestricted radius is `g`; all five types, in the canonical order
+  expect_identical(cols(rPSTool::network_reach(a, analysis_radius(walking = 800))), c("rc_w800", "rln_w800", "rca_w800"))
+  expect_identical(cols(rPSTool::network_reach(a, analysis_radius())), c("rc_g", "rln_g", "rca_g"))
+  expect_identical(cols(rPSTool::network_reach(a, analysis_radius(straight = 500, walking = 1000, steps = 2, angular = 90, axmeter = 1000)))[1L],
+                   "rc_l500_w1000_s2_a90_am1000")
+  expect_identical(cols(rPSTool::network_integration(a, steps = 3)), c("ni_s_s3", "nc_s_s3", "td_s_s3"))
+  # scalar and multi-radius calls name the same calculation identically, fixed restrictions included
+  multi <- rPSTool::network_reach(a, analysis_radius(walking = c(0.5, 800), straight = 50))
+  for (v in c(0.5, 800)) expect_true(all(cols(rPSTool::network_reach(a, analysis_radius(walking = v, straight = 50))) %in% names(multi)))
+  expect_true("rc_l50_w0p5" %in% names(multi))
+  # NACH/syntax is `c` for Network and Attraction Betweenness
+  population <- c(1, 2, 3)
+  expect_identical(cols(rPSTool::network_betweenness(a, analysis_radius(walking = 800), distance = "walking", weights = population,
+                                                      normalization = c("freeman", "syntax"))),
+                   c("nb_w_w800_wpopulation_n", "nc_w_w800_wpopulation", "td_w_w800_wpopulation", "nb_w_w800_wpopulation_f",
+                     "nb_w_w800_wpopulation_c"))
+  expect_identical(cols(rPSTool::network_betweenness(a, analysis_radius(walking = 800), distance = "walking", attraction_points = pts,
+                                                      normalization = "syntax"))[4L], "at_w_w800_c")
+  # the remaining contract examples
+  jobs <- c(1, 2); cost <- c(1, 2, 3)
+  expect_identical(cols(rPSTool::attraction_reach(a, pts, analysis_radius(walking = 800), distance = "walking", attraction_values = jobs)),
+                   "ar_w_w800_wjobs")
+  expect_identical(cols(rPSTool::attraction_distance(a, pts, analysis_radius(), distance = "weights", line_weights = cost)),
+                   c("ad_d_g_wcost", "di_d_g_wcost"))
+  expect_identical(cols(rPSTool::od_betweenness(a, pts, analysis_radius(walking = 800), distance = "walking")), "od_w_w800")
+  groups <- rPSTool::segment_group_graph(g, 1:5)
+  expect_identical(cols(rPSTool::segment_group_integration(groups, analysis_radius(walking = 1000))), c("gi_w1000", "nc_w1000", "td_w1000"))
+  # obsolete forms are gone from every generated name
+  all_names <- c(cols(rPSTool::angular_integration(g, steps = 3, weigh_by_length = TRUE, normalization = c("turner", "syntax", "hillier"))),
+                 cols(rPSTool::angular_choice(g, analysis_radius(walking = c(2, 3), angular = 90), normalization = c("none", "turner", "syntax"))),
+                 cols(multi))
+  expect_false(any(grepl("(^|_)r[lwsa]m?[0-9]|(^|_)rg($|_)|^(ai|ac|tw|tdw)_a_", all_names)))
 })

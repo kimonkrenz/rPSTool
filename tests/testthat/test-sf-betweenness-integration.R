@@ -154,7 +154,7 @@ test_that("junction sf output covers CRS, zero junctions, repeats, lifetime and 
   expect_true(any(is.nan(pick(out$junctions, "^nj_"))) && any(is.infinite(pick(out$junctions, "^nj_"))))
   for (i in 1:3) expect_identical(network_integration(g, steps = 1, junctions = TRUE, junction_output = "sf"), out)
   expect_identical(network_integration(g, junctions = TRUE, junction_output = "native"), network_integration(g, junctions = TRUE))
-  expect_identical(names(network_integration(g, junctions = TRUE)$junctions), c("junction_id", "x", "y", "nj_s_rg"))
+  expect_identical(names(network_integration(g, junctions = TRUE)$junctions), c("junction_id", "x", "y", "nj_s_g"))
   expect_identical(network_integration(g, steps = 1), native$lines)
   # Result lifetime is independent of the graph.
   snapshot <- serialize(out, NULL)
@@ -166,8 +166,8 @@ test_that("junction sf output covers CRS, zero junctions, repeats, lifetime and 
   single <- axial_graph(matrix(c(0, 0, 1, 0), 1L))
   empty <- network_integration(single, junctions = TRUE, junction_output = "sf")$junctions
   expect_s3_class(empty, "sf"); expect_identical(nrow(empty), 0L)
-  expect_identical(names(empty), c("junction_id", "nj_s_rg", "geometry"))
-  expect_identical(typeof(empty$junction_id), "integer"); expect_identical(typeof(empty$nj_s_rg), "double")
+  expect_identical(names(empty), c("junction_id", "nj_s_g", "geometry"))
+  expect_identical(typeof(empty$junction_id), "integer"); expect_identical(typeof(empty$nj_s_g), "double")
   sf_single <- axial_graph(sb_lines(matrix(c(0, 0, 1, 0), 1L), 3857))
   expect_equal(sf::st_crs(network_integration(sf_single, junctions = TRUE, junction_output = "sf")$junctions), sf::st_crs(3857))
 })

@@ -60,7 +60,7 @@ test_that("angular defaults and exclusion of origin weight remain explicit", {
   default <- angular_integration(g)
   expect_identical(unname(as.list(default[-1])),old)
   expect_identical(angular_integration(g,NULL,NULL,FALSE,"turner",0,1,FALSE),default)
-  expect_identical(names(default),c("segment_id","ai_a_rg_t","nc_a_rg","td_a_rg"))
+  expect_identical(names(default),c("segment_id","ai_g_t","nc_g","td_g"))
   weighted <- angular_integration(g,weigh_by_length=TRUE)
   expect_identical(pick(weighted, "^tw_"),c(8,6,4))
   expect_identical(pick(weighted, "^ai_"),c(8,6,4))
@@ -130,7 +130,7 @@ test_that("syntax-normalised Choice uses total_depth_weight when length-weighted
   multi_radius <- angular_choice(g, radius = analysis_radius(walking = c(5, 8)), weigh_by_length = TRUE, normalization = "syntax")
   for (value in c(5, 8)) {
     scalar <- angular_choice(g, radius = analysis_radius(walking = value), weigh_by_length = TRUE, normalization = "syntax")
-    expect_identical(multi_radius[[paste0("ac_a_rw", value, "_wl_c")]], pick(scalar, re_ac_norm))
+    expect_identical(multi_radius[[paste0("ac_w", value, "_wl_c")]], pick(scalar, re_ac_norm))
   }
 })
 
@@ -156,11 +156,11 @@ test_that("length-weighted syntax Choice is identical in memory, in Parquet and 
                          spatial_output_file = sp, overwrite = TRUE)
       expect_identical(pick(so_read(sp, format)$attrs, re_ac_norm), pick(mem, re_ac_norm))
       multi <- angular_choice(g, radius = analysis_radius(walking = c(30, 12)), weigh_by_length = weighted, normalization = "syntax")
-      expect_identical(multi[[paste0("ac_a_rw30_", if (weighted) "wl_", "c")]], pick(mem, re_ac_norm))
+      expect_identical(multi[[paste0("ac_w30_", if (weighted) "wl_", "c")]], pick(mem, re_ac_norm))
       mpq <- file.path(dir, "m.parquet")
       angular_choice(g, radius = analysis_radius(walking = c(30, 12)), weigh_by_length = weighted, normalization = "syntax",
                          output_file = mpq, overwrite = TRUE)
-      expect_identical(as.data.frame(rs_read_parquet(mpq))[[paste0("ac_a_rw30_", if (weighted) "wl_", "c")]], pick(mem, re_ac_norm))
+      expect_identical(as.data.frame(rs_read_parquet(mpq))[[paste0("ac_w30_", if (weighted) "wl_", "c")]], pick(mem, re_ac_norm))
     }
   }
 })

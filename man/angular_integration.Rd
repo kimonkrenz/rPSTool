@@ -47,13 +47,13 @@ see \link{pst_result_file}.}
 With a single radius and normalisation, a data frame in segment order with:
 \itemize{
 \item \code{segment_id}: one-based identifier,
-\item \verb{ai_a_<radius>[_wl]_<norm>[...]}: the normalised score (\code{t} Turner, \code{a} NAIN, \code{h} Hillier),
+\item \verb{ai_<radius>[_wl]_<norm>[...]}: the normalised score (\code{t} Turner, \code{a} NAIN, \code{h} Hillier),
 \item \code{nc_...}: integer number of segments reached, including the origin,
 \item \code{td_...}: summed angular depth, and
 \item \code{tw_...} and \code{tdw_...} in weighted calls or with \code{weight_outputs = TRUE}.
 }
 
-For example \code{ai_a_rw3000_t}, \code{nc_a_rw3000} and \code{td_a_rw3000} for a walking radius of 3000 and Turner normalisation.
+For example \code{ai_w3000_t}, \code{nc_w3000} and \code{td_w3000} for a walking radius of 3000 and Turner normalisation.
 The names are described in \link{result_column_names}.
 
 Numeric columns are doubles widened from PST's single precision. For several radii or normalisations the

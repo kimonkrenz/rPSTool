@@ -36,7 +36,7 @@ see \link{pst_result_file}. In a result file, the \code{NA} values described bel
 }
 \value{
 A data frame in line order with \code{line_id}, the raw betweenness (\verb{nb_<d>_<radius>_n}), integer node count (\code{nc_...}) and total depth (\code{td_...}), plus the normalised score
-(\code{..._s}, \code{..._f} or \code{..._y}) when requested; see \link{result_column_names}. The raw score and \code{"standard"}
+(\code{..._s}, \code{..._f} or \code{..._c}) when requested; see \link{result_column_names}. The raw score and \code{"standard"}
 normalisation are never \code{NA}. With \code{attraction_points} the columns are \code{at_..._n}, \code{anc_...} and \code{atd_...} instead. The node count and total depth are \code{NA} for origins PST skipped in weighted calls,
 and the normalised score is \code{NA} for those rows with \code{"freeman"} or \code{"syntax"}. \code{NaN} and \code{Inf} values written by PST are returned
 unchanged. With \code{output_file} or \code{spatial_output_file} the results are written to a file and an invisible
@@ -60,7 +60,7 @@ the unweighted scores. The node count (\code{nc_...}, or \code{anc_...} with \co
 
 \strong{Normalisation.} The raw score (\code{nb_..._n}, or \code{at_..._n} with \code{attraction_points}) is always returned.
 \code{normalization} adds PST's \code{"standard"}, \code{"freeman"} (Freeman betweenness) or \code{"syntax"} normalisation as a
-further column (\code{..._s}, \code{..._f} or \code{..._y}).
+further column (\code{..._s}, \code{..._f} or \code{..._c}).
 
 \strong{Several radii and normalisations.} One field of \code{\link[=analysis_radius]{analysis_radius()}} may hold several values, and \code{normalization} may hold several
 names. PST then runs once per radius and each requested normaliser is applied to that run; \code{"none"} adds no column because the raw

@@ -69,8 +69,8 @@ test_that("Network Reach: every radius column equals the scalar call, in the sup
   }
   # radius-major, in the supplied order
   m <- network_reach(g, analysis_radius(walking = c(8, 3, 20)))
-  expect_identical(names(m), c("line_id", "rc_rw8", "rln_rw8", "rca_rw8", "rc_rw3", "rln_rw3", "rca_rw3",
-                               "rc_rw20", "rln_rw20", "rca_rw20"))
+  expect_identical(names(m), c("line_id", "rc_w8", "rln_w8", "rca_w8", "rc_w3", "rln_w3", "rca_w3",
+                               "rc_w20", "rln_w20", "rca_w20"))
 })
 
 test_that("Segment Betweenness: every radius and normalisation column equals the scalar call", {
@@ -105,8 +105,8 @@ test_that("Segment Betweenness: every radius and normalisation column equals the
       expect_identical(ncol(multi), 1L + k * (3L + length(setdiff(norms, "none"))))
       # the order of normalisations is the requested order, per radius
       per <- names(multi)[2:(1L + 3L + length(setdiff(norms, "none")))]
-      codes <- c(standard = "s", freeman = "f", syntax = "y")[setdiff(norms, "none")]
-      expect_identical(sub(".*_([sfy])$", "\\1", per[-(1:3)]), unname(codes))
+      codes <- c(standard = "s", freeman = "f", syntax = "c")[setdiff(norms, "none")]
+      expect_identical(sub(".*_([sfc])$", "\\1", per[-(1:3)]), unname(codes))
     }
   }
 })
@@ -118,8 +118,8 @@ test_that("scalar calls keep the scalar schema and value; a single-element vecto
   expect_null(attr(network_betweenness(g, r), "rpst_manifest"))
   expect_null(attr(network_betweenness(g, r, normalization = c("standard")), "rpst_manifest"))
   expect_identical(names(network_betweenness(g, r, normalization = "freeman")),
-                   c("line_id", "nb_s_rs2_n", "nc_s_rs2", "td_s_rs2", "nb_s_rs2_f"))
-  expect_identical(names(network_reach(g, analysis_radius(walking = c(5)))), c("line_id", "rc_rw5", "rln_rw5", "rca_rw5"))
+                   c("line_id", "nb_s_s2_n", "nc_s_s2", "td_s_s2", "nb_s_s2_f"))
+  expect_identical(names(network_reach(g, analysis_radius(walking = c(5)))), c("line_id", "rc_w5", "rln_w5", "rca_w5"))
   # a multi call has a manifest (schema 2) and says which radius each column belongs to
   m <- network_betweenness(g, analysis_radius(steps = c(2, 3)), normalization = c("none", "freeman"))
   man <- attr(m, "rpst_manifest")
@@ -223,9 +223,9 @@ test_that("weights are named in every radius' columns", {
   g <- nm_graph()
   population <- seq_len(54)
   m <- network_betweenness(g, analysis_radius(steps = c(1, 2)), weights = population, normalization = c("none", "syntax"))
-  expect_identical(names(m), c("line_id", "nb_s_rs1_wpopulation_n", "nc_s_rs1_wpopulation", "td_s_rs1_wpopulation",
-                               "nb_s_rs1_wpopulation_y", "nb_s_rs2_wpopulation_n", "nc_s_rs2_wpopulation",
-                               "td_s_rs2_wpopulation", "nb_s_rs2_wpopulation_y"))
+  expect_identical(names(m), c("line_id", "nb_s_s1_wpopulation_n", "nc_s_s1_wpopulation", "td_s_s1_wpopulation",
+                               "nb_s_s1_wpopulation_c", "nb_s_s2_wpopulation_n", "nc_s_s2_wpopulation",
+                               "td_s_s2_wpopulation", "nb_s_s2_wpopulation_c"))
   expect_error(network_betweenness(g, analysis_radius(steps = c(1, 2)), weights = population * 2), "named|assign")
 })
 
@@ -458,8 +458,8 @@ test_that("a single radius with several Betweenness normalisations equals indepe
       expect_identical(multi[[nrm]], one[[nrm]], info = paste(n, collapse = ","))
     }
     # the order of the normalised columns is the requested order, after the three shared columns
-    codes <- c(standard = "s", freeman = "f", syntax = "y")[extra]
-    expect_identical(sub(".*_([sfy])$", "\\1", names(multi)[-(1:4)]), unname(codes))
+    codes <- c(standard = "s", freeman = "f", syntax = "c")[extra]
+    expect_identical(sub(".*_([sfc])$", "\\1", names(multi)[-(1:4)]), unname(codes))
   }
 })
 
@@ -478,7 +478,7 @@ test_that("GeoParquet spatial output of multi-radius Network Reach and Betweenne
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE))
   m <- so_segments(30)
   attrs <- so_attributes(30)
-  attrs$nb_s_rs2_wweights_n <- seq_len(30)                 # a source column that a result column replaces
+  attrs$nb_s_l80_s2_wweights_n <- seq_len(30)                 # a source column that a result column replaces
   src <- so_write_gpq(file.path(dir, "net.parquet"), m, attrs, chunk = 7L)
   g <- axial_graph(src)
   original <- as.data.frame(rs_read_parquet(src, as_data_frame = FALSE))
@@ -490,18 +490,18 @@ test_that("GeoParquet spatial output of multi-radius Network Reach and Betweenne
   expect_true(anyNA(frame[[grep("^nc_", names(frame))[[1L]]]]))   # the table really contains nulls
   out <- file.path(dir, "between.parquet")
   # a source column named like a result column needs overwrite = TRUE, and nothing is created without it
-  expect_error(nm_between(g, r, "steps", norms, weights, spatial_output_file = out), "already exist in the source: nb_s_rs2_wweights_n")
+  expect_error(nm_between(g, r, "steps", norms, weights, spatial_output_file = out), "already exist in the source: nb_s_l80_s2_wweights_n")
   expect_false(file.exists(out))
   res <- nm_between(g, r, "steps", norms, weights, spatial_output_file = out, overwrite = TRUE)
   expect_s3_class(res, "pst_result_file")
   expect_true(res$spatial)
-  expect_identical(res$replaced, "nb_s_rs2_wweights_n")
+  expect_identical(res$replaced, "nb_s_l80_s2_wweights_n")
   result_names <- setdiff(names(frame), "line_id")
-  expect_identical(res$appended, setdiff(result_names, "nb_s_rs2_wweights_n"))
+  expect_identical(res$appended, setdiff(result_names, "nb_s_l80_s2_wweights_n"))
   expect_identical(so_leftovers(dir), character())
   back <- so_read(out, "geoparquet")
   source_names <- setdiff(names(rs_read_parquet(src, as_data_frame = FALSE)), "geometry")
-  expect_identical(back$names, c(source_names, setdiff(result_names, "nb_s_rs2_wweights_n")))
+  expect_identical(back$names, c(source_names, setdiff(result_names, "nb_s_l80_s2_wweights_n")))
   for (nm in result_names) nm_same_values(as.numeric(back$attrs[[nm]]), frame[[nm]], info = nm)   # exact values and the same nulls
   expect_identical(back$wkb, unclass(original$geometry))                                            # geometry byte for byte
   for (nm in setdiff(names(so_attributes(30)), character())) expect_identical(back$attrs[[nm]], original[[nm]])

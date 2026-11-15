@@ -32,7 +32,7 @@ angular_choice(graph, radius = analysis_radius(), weigh_by_length = FALSE, norma
 
 The file has exactly the columns, order and rows of the in-memory data frame for the same call, including the conditional
 weighted-output and diagnostic columns. Result column names are generated from the analysis, distance, radius, weights,
-normalisation and parameters (for example `ac_a_rw7_n`, `nc_a_rw7`, `td_a_rw7`); the rules are in
+normalisation and parameters (for example `ac_w7_n`, `nc_w7`, `td_w7`); the rules are in
 [output naming](../output-naming.md) and `?result_column_names`. The tables below name each column by its role and give
 the naming prefix; they never use a fixed literal name except for the positional id columns.
 
@@ -116,11 +116,11 @@ and an example name are given for each quantity.
 
 | Function | File route | Positional id | Quantities (prefix, example name, type) |
 | --- | --- | --- | --- |
-| `network_integration()` | `junctions = FALSE` only (`junctions = TRUE` is rejected before anything runs) | `line_id` | integration `ni_` (`ni_s_rg`) f32; node count `nc_` i32; total depth `td_` f32 |
-| `network_reach()` | lines and supplied origins | `line_id` or `origin_id` | reached count `rc_` (`rc_rs2`) i32; reached length `rln_` f32; reached area `rca_` f32 |
-| `od_betweenness()` | all | `line_id` | OD betweenness `od_` (`od_w_rs5`) f32 |
-| `attraction_reach()` | every origin kind and mode | `origin_id` | attraction reach `ar_` (`ar_s_rg`) f32 |
-| `attraction_distance()` | every origin kind and mode, with or without `destination_indices` | `origin_id` | attraction distance `ad_` (`ad_s_rg`) f32; with `destination_indices`, destination index `di_` signed i32 |
+| `network_integration()` | `junctions = FALSE` only (`junctions = TRUE` is rejected before anything runs) | `line_id` | integration `ni_` (`ni_s_g`) f32; node count `nc_` i32; total depth `td_` f32 |
+| `network_reach()` | lines and supplied origins | `line_id` or `origin_id` | reached count `rc_` (`rc_s2`) i32; reached length `rln_` f32; reached area `rca_` f32 |
+| `od_betweenness()` | all | `line_id` | OD betweenness `od_` (`od_w_s5`) f32 |
+| `attraction_reach()` | every origin kind and mode | `origin_id` | attraction reach `ar_` (`ar_s_g`) f32 |
+| `attraction_distance()` | every origin kind and mode, with or without `destination_indices` | `origin_id` | attraction distance `ad_` (`ad_s_g`) f32; with `destination_indices`, destination index `di_` signed i32 |
 
 PST writes every output element of these analyses (the one unwritten attraction combination is rejected before the call, see
 [attractions](../compatibility/attractions.md)), so they have no missing-value policy. Native `-1` (unreachable distance, fewer
@@ -143,7 +143,7 @@ all files of one analysis share one schema. A null means exactly "PST wrote no v
 `-Inf`, `-1` or `0` is an ordinary value; no numeric sentinel stands in for a null. In R, a null reads back as `NA`.
 
 Column names are generated ([output naming](../output-naming.md)); the table identifies each column by role and naming prefix.
-Example names are for a Network Betweenness call with a steps radius of 2 (`nb_s_rs2_n`, `nc_s_rs2`, `td_s_rs2`). The raw score is always present; each requested normalisation adds a further column.
+Example names are for a Network Betweenness call with a steps radius of 2 (`nb_s_s2_n`, `nc_s_s2`, `td_s_s2`). The raw score is always present; each requested normalisation adds a further column.
 
 | Function / role (prefix) | Parquet type | Nullable | A row is null exactly when |
 | --- | --- | --- | --- |

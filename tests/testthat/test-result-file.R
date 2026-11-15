@@ -116,7 +116,7 @@ test_that("float columns are stored as float32 and counts as int32; the schema i
   schema <- rs_pq(file)$GetSchema()
   types <- vapply(schema$fields, function(f) f$type$ToString(), "")
   expect_identical(unname(types), c("int32", "float", "int32", "float", "float", "float"))
-  expect_identical(schema$names, c("segment_id", "ac_a_rs4_wl_n", "nc_a_rs4", "td_a_rs4", "tdw_a_rs4_wl", "ac_a_rs4_wl_c"))
+  expect_identical(schema$names, c("segment_id", "ac_s4_wl_n", "nc_s4", "td_s4", "tdw_s4_wl", "ac_s4_wl_c"))
   expect_false(any(vapply(schema$fields, function(f) f$nullable, NA)))
   # floats are exactly representable: widening the stored float32 reproduces the in-memory double bit for bit
   memory <- angular_choice(g, weigh_by_length = TRUE, normalization = "syntax", radius = analysis_radius(steps = 4))

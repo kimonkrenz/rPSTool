@@ -11,7 +11,9 @@ accumulated in one table or spatial dataset.
 \details{
 Measures are named \verb{<analysis>_<distance>_<radius>[_<weight>][_<normalisation>][_<parameters>]} and diagnostics
 \verb{<diagnostic>_<distance>_<radius>[_<weight>][_<parameters>]}, in lower case with underscores. Components that do not
-apply are omitted. A scalar call and a multi-radius call name the same calculation identically.
+apply are omitted. Angular Integration and Angular Choice also omit the distance, because it is always angular
+(\code{ai_w3000_t}); analyses with a choice of distance keep its code (\code{nb_a_w800_n}). The \code{rpst:columns} manifest still records
+the angular distance of every angular column. A scalar call and a multi-radius call name the same calculation identically.
 \itemize{
 \item \strong{Analysis:} \code{ni} Network Integration (\code{nj} its junction score), \code{nb} Network Betweenness, \code{at} Attraction
 Betweenness (\code{network_betweenness()} with \code{attraction_points}), \code{ai} Angular Integration, \code{ac} Angular Choice (PST's
@@ -19,15 +21,15 @@ Angular Betweenness), \code{ar} Attraction Reach, \code{ad} Attraction Distance,
 segment-group integration.
 \item \strong{Distance:} \code{a} angular, \code{w} walking, \code{s} steps, \code{l} straight line, \code{am} axmeter, \code{d} custom per-line cost.
 Omitted where the analysis has none (Network Reach, segment groups, \code{distance = "none"}).
-\item \strong{Radius:} \code{rl}, \code{rw}, \code{rs}, \code{ra}, \code{ram} followed by the full value (\code{rw3000}, \code{rs3}, \code{rw0p5}; \code{p} is the decimal
+\item \strong{Radius:} \code{l}, \code{w}, \code{s}, \code{a}, \code{am} followed by the full value (\code{w3000}, \code{s3}, \code{w0p5}; \code{p} is the decimal
 point and thousands are never abbreviated), every active restriction in the order straight, walking, steps,
-angular, axmeter; \code{rg} when unrestricted.
+angular, axmeter; \code{g} (global) when unrestricted.
 \item \strong{Weight:} none when unweighted (including the unit-weight totals of an unweighted Angular Integration), \code{wl}
 length weighting, \verb{w<name>} custom weights, named after the R object or data-frame column you pass (\code{weights = population}
 gives \code{wpopulation}; anonymous vectors and calculations are errors), and \verb{wo<name>} and \verb{wd<name>} origin and destination
 weights of \code{\link[=od_betweenness]{od_betweenness()}}, each named independently.
-\item \strong{Normalisation:} \code{t} Turner, \code{a} NAIN, \code{c} NACH, \code{h} Hillier, \code{s} standard, \code{f} Freeman, \code{y} Network Betweenness
-\code{syntax}, \code{n} raw.
+\item \strong{Normalisation:} \code{t} Turner, \code{a} NAIN, \code{c} NACH, \code{h} Hillier, \code{s} standard, \code{f} Freeman, \code{n} raw. \code{c} is the NACH transformation (\code{normalization = "syntax"}) of both Angular Choice
+and Network or Attraction Betweenness; \code{a} is NAIN (Angular Integration \code{syntax}).
 \item \strong{Diagnostics:} \code{nc} node count, \code{td} total depth, \code{tw} total weight, \code{tdw} total depth weight, \code{rc} reached
 count, \code{rln} reached length, \code{rca} reached area, \code{di} destination index; \code{anc} and \code{atd} are the node count and total
 depth of Attraction Betweenness. The diagnostics of weighted runs carry the weight component,
@@ -37,8 +39,8 @@ because PST skips origins without positive weight.
 \code{collection}, \verb{pe<v>} \code{point_edge_weight}, \verb{pi<v>} \code{polygon_point_interval}, \verb{dm<x>} \code{destination_mode}.
 }
 
-For example, \code{ai_a_rw3000_t} is Angular Integration with angular distance, a 3000 walking radius and Turner
-normalisation, and \code{ac_a_rw3000_c_at12} is Angular Choice with NACH normalisation and \code{angle_threshold = 12}.
+For example, \code{ai_w3000_t} is Angular Integration with angular distance, a 3000 walking radius and Turner
+normalisation, and \code{ac_w3000_c_at12} is Angular Choice with NACH normalisation and \code{angle_threshold = 12}.
 }
 \section{Naming custom weights}{
 

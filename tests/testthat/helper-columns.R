@@ -10,12 +10,12 @@ pick <- function(x, pattern) {
 }
 
 # The columns whose meaning depends on the normalisation suffix (docs/output-naming.md): raw and normalised Angular Choice
-# (`ac_a_rw25_n`, `ac_a_rw25_c`, with optional `_at<v>`/`_ap<v>` parameters after the normalisation) and raw and normalised
-# Network/Attraction Betweenness (`nb_w_rw800_n`, `nb_w_rw800_f`).
+# (`ac_w25_n`, `ac_w25_c`, with optional `_at<v>`/`_ap<v>` parameters after the normalisation) and raw and normalised
+# Network/Attraction Betweenness (`nb_w_w800_n`, `nb_w_w800_f`).
 re_ac_raw  <- "^ac_.*_n(_at[0-9mp]+)?(_ap[0-9mp]+)?$"
 re_ac_norm <- "^ac_.*_[tsc](_at[0-9mp]+)?(_ap[0-9mp]+)?$"
 re_nb_raw  <- "^(nb|at)_.*_n$"
-re_nb_norm <- "^(nb|at)_.*_[sfy]$"
+re_nb_norm <- "^(nb|at)_.*_[sfc]$"
 
 # TRUE when the columns of `x` match one regular expression per column, in order.
 columns_match <- function(x, patterns) {

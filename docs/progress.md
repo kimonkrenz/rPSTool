@@ -8,8 +8,8 @@ Nothing is printed until two seconds after the call began (measured for the whol
 line redrawn in place with `\r` and erased when the call ends, fails or is interrupted:
 
 ```
-ac_a_rw400_n  ██████████████░░░░░░   70%  Analysis 2/6      (UTF-8 session)
-ac_a_rw400_n  [##############------]   70%  Analysis 2/6     (otherwise)
+ac_w400_n  ██████████████░░░░░░   70%  Analysis 2/6      (UTF-8 session)
+ac_w400_n  [##############------]   70%  Analysis 2/6     (otherwise)
 ```
 
 * The label is the first result column name of the running analysis (see [output naming](output-naming.md)).

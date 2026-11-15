@@ -55,7 +55,7 @@ test_that("spatial_output_file is appended after overwrite; output_file stays at
   # output_file is unchanged for a file-built graph: attribute-only Parquet, no geometry
   out <- angular_choice(g, output_file = both[1])
   expect_identical(out$format, "parquet"); expect_null(out$spatial)
-  expect_identical(names(rs_read_parquet(both[1], as_data_frame = FALSE)), c("segment_id", "ac_a_rg_n", "nc_a_rg", "td_a_rg"))
+  expect_identical(names(rs_read_parquet(both[1], as_data_frame = FALSE)), c("segment_id", "ac_g_n", "nc_g", "td_g"))
 })
 
 test_that("ineligible modes are rejected before anything is computed or created", {
@@ -149,7 +149,7 @@ test_that("a result column with a source column's name needs overwrite = TRUE an
   skip_spatial()
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   m <- so_segments(); attrs <- so_attributes(nrow(m))
-  attrs$ac_a_rs2_n <- as.character(seq_len(nrow(m))); attrs$nc_a_rs2 <- seq_len(nrow(m)) * 100L   # same names as results
+  attrs$ac_s2_n <- as.character(seq_len(nrow(m))); attrs$nc_s2 <- seq_len(nrow(m)) * 100L   # same names as results
   attrs$tail <- seq_len(nrow(m)) / 3
   for (format in FORMATS) {
     path <- so_make_source(format, file.path(dir, paste0("s.", so_ext[[format]])), m, attrs = attrs)
@@ -158,14 +158,14 @@ test_that("a result column with a source column's name needs overwrite = TRUE an
     out1 <- file.path(dir, paste0("o1.", so_ext[[format]]))
     # default overwrite = FALSE: a clear error naming every conflicting column, before anything is written
     expect_error(rPSTool::angular_choice(g, radius = analysis_radius(steps = 2), spatial_output_file = out1),
-                 "already exist in the source: ac_a_rs2_n, nc_a_rs2.*overwrite = TRUE")
+                 "already exist in the source: ac_s2_n, nc_s2.*overwrite = TRUE")
     expect_false(file.exists(out1)); expect_length(so_leftovers(dir), 0L)
     d1 <- rPSTool::angular_choice(g, radius = analysis_radius(steps = 2), spatial_output_file = out1, overwrite = TRUE)
-    expect_identical(d1$replaced, c("ac_a_rs2_n", "nc_a_rs2")); expect_identical(d1$appended, "td_a_rs2")
+    expect_identical(d1$replaced, c("ac_s2_n", "nc_s2")); expect_identical(d1$appended, "td_s2")
     r1 <- so_read(out1, format)
-    expect_identical(names(r1$attrs), c(names(attrs), "td_a_rs2"))        # in-place replacement, one appended, no duplicates
+    expect_identical(names(r1$attrs), c(names(attrs), "td_s2"))        # in-place replacement, one appended, no duplicates
     mem <- rPSTool::angular_choice(g, radius = analysis_radius(steps = 2))
-    expect_identical(unname(col_named(r1$attrs, "ac_a_rs2_n")), col_named(mem, "ac_a_rs2_n")); expect_identical(unname(col_named(r1$attrs, "nc_a_rs2")), col_named(mem, "nc_a_rs2"))
+    expect_identical(unname(col_named(r1$attrs, "ac_s2_n")), col_named(mem, "ac_s2_n")); expect_identical(unname(col_named(r1$attrs, "nc_s2")), col_named(mem, "nc_s2"))
     expect_identical(r1$attrs$tail, attrs$tail); expect_identical(r1$attrs$osm_id, attrs$osm_id)   # unrelated columns untouched
     expect_identical(so_md5(path), before)                                  # the source file is byte-for-byte unchanged
     expect_identical(r1$wkb, so_wkb_of(path))                               # geometry and order preserved
@@ -173,7 +173,7 @@ test_that("a result column with a source column's name needs overwrite = TRUE an
     g2 <- segment_graph(out1)
     out2 <- file.path(dir, paste0("o2.", so_ext[[format]]))
     d2 <- rPSTool::angular_choice(g2, radius = analysis_radius(steps = 3), spatial_output_file = out2)
-    expect_identical(d2$replaced, character()); expect_identical(d2$appended, c("ac_a_rs3_n", "nc_a_rs3", "td_a_rs3"))
+    expect_identical(d2$replaced, character()); expect_identical(d2$appended, c("ac_s3_n", "nc_s3", "td_s3"))
     r2 <- so_read(out2, format)
     expect_identical(names(r2$attrs), c(names(r1$attrs), d2$appended)); expect_false(anyDuplicated(names(r2$attrs)) > 0)
     # the same calculation on its own output is a collision again
@@ -182,7 +182,7 @@ test_that("a result column with a source column's name needs overwrite = TRUE an
                  "already exist in the source")
     expect_false(file.exists(out3))
     d3 <- rPSTool::angular_choice(segment_graph(out1), radius = analysis_radius(steps = 2), spatial_output_file = out3, overwrite = TRUE)
-    expect_identical(d3$replaced, c("ac_a_rs2_n", "nc_a_rs2", "td_a_rs2")); expect_identical(d3$appended, character())
+    expect_identical(d3$replaced, c("ac_s2_n", "nc_s2", "td_s2")); expect_identical(d3$appended, character())
   }
 })
 
@@ -190,14 +190,14 @@ test_that("ambiguous or duplicate names are rejected, and no file or temporary i
   skip_spatial()
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   m <- so_segments(); attrs <- so_attributes(nrow(m))
-  # FlatGeobuf looks fields up case-insensitively: a source column "AC_A_RG_N" is ambiguous with the result "ac_a_rg_n"
-  a2 <- attrs; a2$AC_A_RG_N <- 1
+  # FlatGeobuf looks fields up case-insensitively: a source column "AC_G_N" is ambiguous with the result "ac_g_n"
+  a2 <- attrs; a2$AC_G_N <- 1
   fgb <- so_write_fgb(file.path(dir, "ci.fgb"), m, attrs = a2); out <- file.path(dir, "o.fgb")
   expect_error(rPSTool::angular_choice(segment_graph(fgb), spatial_output_file = out), "only by letter case")
   expect_error(rPSTool::angular_choice(segment_graph(fgb), spatial_output_file = out, overwrite = TRUE), "only by letter case")
   expect_false(file.exists(out)); expect_length(so_leftovers(dir), 0L)
   # GeoParquet: the geometry column's name collides with a result column
-  gpq <- so_write_gpq(file.path(dir, "geom.parquet"), m, attrs = attrs, primary = "ac_a_rg_n"); out2 <- file.path(dir, "o.parquet")
+  gpq <- so_write_gpq(file.path(dir, "geom.parquet"), m, attrs = attrs, primary = "ac_g_n"); out2 <- file.path(dir, "o.parquet")
   expect_error(rPSTool::angular_choice(segment_graph(gpq), spatial_output_file = out2), "name of the geometry column")
   expect_false(file.exists(out2)); expect_length(so_leftovers(dir), 0L)
   # duplicate source column names never reach the writer: arrow cannot even open such a dataset at graph construction
@@ -222,20 +222,20 @@ test_that("GeoParquet: source row-group layout, column types and metadata surviv
   expect_identical(o$num_row_groups, s$num_row_groups); expect_identical(s$num_row_groups, 5L)
   ss <- s$GetSchema(); os <- o$GetSchema()
   for (nm in ss$names) expect_true(ss$GetFieldByName(nm)$type == os$GetFieldByName(nm)$type, info = nm)
-  expect_true(os$GetFieldByName("ai_a_rs3_t")$type == arrow::float32()); expect_false(os$GetFieldByName("ai_a_rs3_t")$nullable)
-  expect_identical(os$names, c(ss$names, "ai_a_rs3_t", "nc_a_rs3", "td_a_rs3"))
+  expect_true(os$GetFieldByName("ai_s3_t")$type == arrow::float32()); expect_false(os$GetFieldByName("ai_s3_t")$nullable)
+  expect_identical(os$names, c(ss$names, "ai_s3_t", "nc_s3", "td_s3"))
   src <- rs_read_parquet(path, as_data_frame = FALSE); res <- rs_read_parquet(out, as_data_frame = FALSE)
   for (nm in ss$names) expect_true(src$GetColumnByName(nm)$Equals(res$GetColumnByName(nm)), info = nm)
   mem <- angular_integration(g, steps = 3)
-  expect_identical(as.vector(res$GetColumnByName("ai_a_rs3_t")), pick(mem, "^ai_"))
+  expect_identical(as.vector(res$GetColumnByName("ai_s3_t")), pick(mem, "^ai_"))
   # a batch size that does not divide the source row groups
   md <- rPSTool:::.pst_result_metadata("x", list(), "segment", 30, g)
   desc <- rPSTool:::.pst_write_result_file(NULL, FALSE, export = function(stream, batch_rows)
       .Call(rPSTool:::C_rpst_angular_integration_stream, g$ptr, analysis_radius(steps = 3), FALSE, "turner", 0, 1, FALSE, stream,
-            c("segment_id", "ai_a_rs3_t", "nc_a_rs3", "td_a_rs3"), names(md), unname(md), batch_rows),
-    columns = c("segment_id", "ai_a_rs3_t", "nc_a_rs3", "td_a_rs3"), expected_rows = 30, batch_rows = 4,
+            c("segment_id", "ai_s3_t", "nc_s3", "td_s3"), names(md), unname(md), batch_rows),
+    columns = c("segment_id", "ai_s3_t", "nc_s3", "td_s3"), expected_rows = 30, batch_rows = 4,
     spatial_output_file = file.path(dir, "b4.parquet"), graph = g, metadata = md)
-  expect_identical(as.vector(rs_read_parquet(file.path(dir, "b4.parquet"), as_data_frame = FALSE)$GetColumnByName("ai_a_rs3_t")), pick(mem, "^ai_"))
+  expect_identical(as.vector(rs_read_parquet(file.path(dir, "b4.parquet"), as_data_frame = FALSE)$GetColumnByName("ai_s3_t")), pick(mem, "^ai_"))
 })
 
 # ---- nulls and non-finite values, driven by the synthetic native producer ---------------------------------------------------
@@ -586,10 +586,10 @@ test_that("FlatGeobuf provenance always describes the latest calculation; unrela
   for (mm in list(m1, m2, m3)) expect_identical(lengths(regmatches(mm, gregexpr('"rpst:function"', mm, fixed = TRUE))), 1L)   # no duplicate keys
   # each calculation has its own columns (different radii and analyses accumulate; nothing is duplicated)
   expect_identical(so_read(o3, "flatgeobuf")$names,
-                   c(names(so_read(src, "flatgeobuf")$attrs), "ac_a_rs2_n", "nc_a_rs2", "td_a_rs2",
-                     "ai_a_rs5_t", "nc_a_rs5", "td_a_rs5", "ac_a_rs9_n", "nc_a_rs9", "td_a_rs9"))
-  expect_identical(col_named(so_read(o3, "flatgeobuf")$attrs, "ac_a_rs9_n"),
-                   col_named(rPSTool::angular_choice(segment_graph(o2), radius = analysis_radius(steps = 9)), "ac_a_rs9_n"))
+                   c(names(so_read(src, "flatgeobuf")$attrs), "ac_s2_n", "nc_s2", "td_s2",
+                     "ai_s5_t", "nc_s5", "td_s5", "ac_s9_n", "nc_s9", "td_s9"))
+  expect_identical(col_named(so_read(o3, "flatgeobuf")$attrs, "ac_s9_n"),
+                   col_named(rPSTool::angular_choice(segment_graph(o2), radius = analysis_radius(steps = 9)), "ac_s9_n"))
 
   # an rPSTool object that ALSO holds an unrelated pair: the unrelated pair survives byte for byte, rPSTool's pairs are refreshed
   patch <- function(from, to, pattern, replacement) {
@@ -620,7 +620,7 @@ test_that("FlatGeobuf provenance always describes the latest calculation; unrela
     angular_integration(segment_graph(op), steps = 3, spatial_output_file = oo)
     expect_identical(so_fgb_meta(oo), before, info = basename(op))   # preserved byte for byte, never extended or corrupted
     expect_identical(so_read(oo, "flatgeobuf")$wkb, so_read(op, "flatgeobuf")$wkb)
-    expect_true("ai_a_rs3_t" %in% so_read(oo, "flatgeobuf")$names)
+    expect_true("ai_s3_t" %in% so_read(oo, "flatgeobuf")$names)
   }
   expect_length(so_leftovers(dir), 0L)
 })

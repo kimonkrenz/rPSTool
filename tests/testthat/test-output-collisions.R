@@ -40,11 +40,11 @@ test_that("the sentinel really replaces the native entry points (positive contro
 test_that("an exact collision stops before native computation when overwrite = FALSE, and leaves everything untouched", {
   skip_if_not_installed("sf")
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-  src <- col_fgb_segments(dir, c("ac_a_rs2_n", "td_a_rs2"))
+  src <- col_fgb_segments(dir, c("ac_s2_n", "td_s2"))
   before <- so_md5(src); g <- segment_graph(src); out <- file.path(dir, "o.fgb")
   col_mock_native()
   expect_error(rPSTool::angular_choice(g, radius = analysis_radius(steps = 2), spatial_output_file = out),
-               "already exist in the source: ac_a_rs2_n, td_a_rs2.*overwrite = TRUE")
+               "already exist in the source: ac_s2_n, td_s2.*overwrite = TRUE")
   expect_false(file.exists(out)); expect_length(so_leftovers(dir), 0L); expect_identical(so_md5(src), before)
   # with overwrite = TRUE the preflight passes and the (sentinel) native calculation is reached
   expect_error(rPSTool::angular_choice(g, radius = analysis_radius(steps = 2), spatial_output_file = out, overwrite = TRUE), col_sentinel)
@@ -54,7 +54,7 @@ test_that("an exact collision stops before native computation when overwrite = F
 test_that("a case-only collision stops before native computation, with or without overwrite", {
   skip_if_not_installed("sf")
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-  src <- col_fgb_segments(dir, "AC_A_RS2_N"); before <- so_md5(src); g <- segment_graph(src); out <- file.path(dir, "o.fgb")
+  src <- col_fgb_segments(dir, "AC_S2_N"); before <- so_md5(src); g <- segment_graph(src); out <- file.path(dir, "o.fgb")
   col_mock_native()
   for (ow in c(FALSE, TRUE)) {
     expect_error(rPSTool::angular_choice(g, radius = analysis_radius(steps = 2), spatial_output_file = out, overwrite = ow), "only by letter case")
@@ -66,20 +66,20 @@ test_that("a case-only collision stops before native computation, with or withou
 test_that("axial analyses with custom weights are checked before native computation too", {
   skip_if_not_installed("sf")
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-  src <- col_fgb_axial(dir, c("nb_s_rs2_wpopulation_n"))
+  src <- col_fgb_axial(dir, c("nb_s_s2_wpopulation_n"))
   g <- axial_graph(src); out <- file.path(dir, "o.fgb"); before <- so_md5(src)
   col_mock_native()
   population <- rep(1, g$n_lines)
   expect_error(rPSTool::network_betweenness(g, analysis_radius(steps = 2), weights = population, spatial_output_file = out),
-               "already exist in the source: nb_s_rs2_wpopulation_n")
+               "already exist in the source: nb_s_s2_wpopulation_n")
   expect_false(file.exists(out)); expect_identical(so_md5(src), before)
   # names that normalise to the same identifier name the same column, so they collide as well
   `Population (%)` <- population
   expect_error(rPSTool::network_betweenness(g, analysis_radius(steps = 2), weights = `Population (%)`, spatial_output_file = out),
-               "already exist in the source: nb_s_rs2_wpopulation_n")
+               "already exist in the source: nb_s_s2_wpopulation_n")
   d <- data.frame(POPULATION = population)
   expect_error(rPSTool::network_betweenness(g, analysis_radius(steps = 2), weights = d$POPULATION, spatial_output_file = out),
-               "already exist in the source: nb_s_rs2_wpopulation_n")
+               "already exist in the source: nb_s_s2_wpopulation_n")
   expect_false(file.exists(out))
   # a different weight name is a different quantity: no collision, the calculation starts
   jobs <- population
@@ -102,7 +102,7 @@ test_that("duplicate generated names are rejected before native computation, in 
   mk <- function(...) lapply(c(...), function(n) list(name = n))
   expect_identical(nm(mk("a", "b")), c("a", "b"))
   expect_error(nm(mk("a", "b", "a")), "duplicate result column names: a")
-  expect_error(nm(mk("ai_a_rs3_t", "AI_A_RS3_T")), "duplicate result column names")
+  expect_error(nm(mk("ai_s3_t", "AI_S3_T")), "duplicate result column names")
   skip_if_not_installed("sf")
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   g <- segment_graph(col_fgb_segments(dir, character()))
@@ -116,16 +116,16 @@ test_that("duplicate generated names are rejected before native computation, in 
 test_that("overwrite = TRUE replaces only the colliding columns, in the new file, and preserves everything else", {
   skip_if_not_installed("sf")
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-  src <- col_fgb_segments(dir, c("ac_a_rs2_n", "keep_me")); before <- so_md5(src)
+  src <- col_fgb_segments(dir, c("ac_s2_n", "keep_me")); before <- so_md5(src)
   g <- segment_graph(src); out <- file.path(dir, "o.fgb")
   res <- rPSTool::angular_choice(g, radius = analysis_radius(steps = 2), spatial_output_file = out, overwrite = TRUE)
-  expect_identical(res$replaced, "ac_a_rs2_n"); expect_identical(res$appended, c("nc_a_rs2", "td_a_rs2"))
+  expect_identical(res$replaced, "ac_s2_n"); expect_identical(res$appended, c("nc_s2", "td_s2"))
   a <- sf::st_read(src, quiet = TRUE); b <- sf::st_read(out, quiet = TRUE)
-  expect_identical(names(b), c(setdiff(names(a), "geometry")[seq_along(setdiff(names(a), "geometry"))], "nc_a_rs2", "td_a_rs2", "geometry"))
+  expect_identical(names(b), c(setdiff(names(a), "geometry")[seq_along(setdiff(names(a), "geometry"))], "nc_s2", "td_s2", "geometry"))
   expect_identical(b$keep_me, a$keep_me); expect_identical(b$osm_id, a$osm_id)                     # unrelated attributes
   expect_identical(sf::st_as_binary(sf::st_geometry(b)), sf::st_as_binary(sf::st_geometry(a)))    # geometry and order
   expect_identical(sf::st_crs(b), sf::st_crs(a))
   mem <- rPSTool::angular_choice(g, radius = analysis_radius(steps = 2))
-  expect_equal(col_named(b, "ac_a_rs2_n"), col_named(mem, "ac_a_rs2_n"), tolerance = 0)
+  expect_equal(col_named(b, "ac_s2_n"), col_named(mem, "ac_s2_n"), tolerance = 0)
   expect_identical(so_md5(src), before)                                                             # source unchanged
 })

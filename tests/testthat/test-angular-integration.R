@@ -17,7 +17,7 @@ test_that("Angular Integration matches pinned upstream chain and square oracles"
     g <- segment_graph(case$segments)
     original <- angular_integration(g)
     expect_s3_class(original, "data.frame")
-    expect_identical(names(original), c("segment_id", "ai_a_rg_t", "nc_a_rg", "td_a_rg"))
+    expect_identical(names(original), c("segment_id", "ai_g_t", "nc_g", "td_g"))
     expect_identical(original$segment_id, seq_len(nrow(case$segments)))
     expect_type(pick(original, "^ai_"), "double")
     expect_type(pick(original, "^td_"), "double")
@@ -34,7 +34,7 @@ test_that("Angular Integration matches pinned upstream chain and square oracles"
     # An explicit step limit is named by the limit rather than the "global" token,
     # so only the values (not the column names) are identical to the unlimited run.
     limited <- angular_integration(g, steps = 2147483647)
-    expect_match(names(limited)[[2L]], "^ai_a_rs2147483647_t$")
+    expect_match(names(limited)[[2L]], "^ai_s2147483647_t$")
     expect_identical(unname(as.list(limited)), unname(as.list(original)))
     expect_identical(g$ptr, pointer)
   }

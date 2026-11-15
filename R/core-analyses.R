@@ -45,7 +45,7 @@
 #'   * `rln_<radius>`: total length reached, and
 #'   * `rca_<radius>`: area covered (see Details).
 #'
-#'   Column names follow [result_column_names]; for example `rc_rw400` for a walking radius of 400.
+#'   Column names follow [result_column_names]; for example `rc_w400` for a walking radius of 400.
 #'
 #'   Lengths and areas are doubles widened from PST's single precision. With `output_file` or
 #'   `spatial_output_file` the results are written to a file and an invisible [pst_result_file] descriptor is
@@ -103,7 +103,7 @@ network_reach <- function(graph, radius = analysis_radius(), origins = NULL, out
 #'
 #' **Normalisation.** The raw score (`nb_..._n`, or `at_..._n` with `attraction_points`) is always returned.
 #' `normalization` adds PST's `"standard"`, `"freeman"` (Freeman betweenness) or `"syntax"` normalisation as a
-#' further column (`..._s`, `..._f` or `..._y`).
+#' further column (`..._s`, `..._f` or `..._c`).
 #'
 #' **Several radii and normalisations.** One field of [analysis_radius()] may hold several values, and `normalization` may hold several
 #' names. PST then runs once per radius and each requested normaliser is applied to that run; `"none"` adds no column because the raw
@@ -143,7 +143,7 @@ network_reach <- function(graph, radius = analysis_radius(), origins = NULL, out
 #' pass (`weights = population`, `weights = data$population`). Anonymous vectors and calculations are an error; assign
 #' them to a named object first. See [result_column_names] for the naming rules.
 #' @return A data frame in line order with `line_id`, the raw betweenness (`nb_<d>_<radius>_n`), integer node count (`nc_...`) and total depth (`td_...`), plus the normalised score
-#'   (`..._s`, `..._f` or `..._y`) when requested; see [result_column_names]. The raw score and `"standard"`
+#'   (`..._s`, `..._f` or `..._c`) when requested; see [result_column_names]. The raw score and `"standard"`
 #'   normalisation are never `NA`. With `attraction_points` the columns are `at_..._n`, `anc_...` and `atd_...` instead. The node count and total depth are `NA` for origins PST skipped in weighted calls,
 #'   and the normalised score is `NA` for those rows with `"freeman"` or `"syntax"`. `NaN` and `Inf` values written by PST are returned
 #'   unchanged. With `output_file` or `spatial_output_file` the results are written to a file and an invisible
@@ -248,12 +248,12 @@ network_betweenness <- function(graph, radius = analysis_radius(), distance = "s
 #'   see [pst_result_file].
 #' @return With a single radius and normalisation, a data frame in segment order with:
 #'   * `segment_id`: one-based identifier,
-#'   * `ac_a_<radius>[_wl]_n[...]`: the raw choice score,
+#'   * `ac_<radius>[_wl]_n[...]`: the raw choice score,
 #'   * `nc_...` and `td_...`: reached segments (including the origin) and their summed angular depth,
 #'   * `tdw_...` (weighted calls only), and
 #'   * `ac_..._t`, `ac_..._s` or `ac_..._c`: the Turner, standard or NACH normalisation when requested.
 #'
-#'   For example `ac_a_rw3000_n`, `nc_a_rw3000` and `td_a_rw3000` for a walking radius of 3000. The names are
+#'   For example `ac_w3000_n`, `nc_w3000` and `td_w3000` for a walking radius of 3000. The names are
 #'   described in [result_column_names].
 #'
 #'   Numeric columns are doubles widened from PST's single precision. For several radii or normalisations the

@@ -39,7 +39,7 @@
 #'   polygon or point group). Zero and negative values are excluded by PST.
 #' @param output_file,overwrite,spatial_output_file Write the results to a file instead of returning them; see
 #'   [pst_result_file].
-#' @return A data frame in line order with one-based `line_id` and `od_<d>_<radius>` (for example `od_w_rw800`; see [result_column_names]) (double, widened from single
+#' @return A data frame in line order with one-based `line_id` and `od_<d>_<radius>` (for example `od_w_w800`; see [result_column_names]) (double, widened from single
 #'   precision). Empty origin or destination sets give PST's written zero scores. With `output_file` or
 #'   `spatial_output_file` the results are written to a file and an invisible [pst_result_file] descriptor is returned.
 #' @seealso [network_betweenness()], [attraction_reach()], [axial_graph()]

@@ -39,7 +39,7 @@ polygon or point group). Zero and negative values are excluded by PST.}
 \link{pst_result_file}.}
 }
 \value{
-A data frame in line order with one-based \code{line_id} and \verb{od_<d>_<radius>} (for example \code{od_w_rw800}; see \link{result_column_names}) (double, widened from single
+A data frame in line order with one-based \code{line_id} and \verb{od_<d>_<radius>} (for example \code{od_w_w800}; see \link{result_column_names}) (double, widened from single
 precision). Empty origin or destination sets give PST's written zero scores. With \code{output_file} or
 \code{spatial_output_file} the results are written to a file and an invisible \link{pst_result_file} descriptor is returned.
 }

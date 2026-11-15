@@ -38,7 +38,7 @@ With \code{junctions = FALSE}, a data frame with one row per input line, in the 
 supplied to \code{\link[=axial_graph]{axial_graph()}}:
 \itemize{
 \item \code{line_id}: one-based row index of the line,
-\item \verb{ni_s_<radius>}: PST's integration score (for example \code{ni_s_rs3} within three steps, \code{ni_s_rg} unrestricted),
+\item \verb{ni_s_<radius>}: PST's integration score (for example \code{ni_s_s3} within three steps, \code{ni_s_g} unrestricted),
 \item \verb{nc_s_<radius>}: integer number of lines reached, including the line itself,
 \item \verb{td_s_<radius>}: the sum of the topological steps to the reached lines.
 }
