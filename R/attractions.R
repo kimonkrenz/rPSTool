@@ -78,7 +78,7 @@
 #'   [pst_result_file]. `spatial_output_file` is available only with `origin = "lines"`.
 #' @return A data frame with one-based `origin_id` and `ar_...` (attraction reach) or `ad_...` (attraction distance)
 #'   (doubles widened from PST's single precision), named as described in [result_column_names] (for example
-#'   `ar_w_rw800`). `attraction_distance()` also returns the integer destination index `di_...` unless
+#'   `ar_w_w800`). `attraction_distance()` also returns the integer destination index `di_...` unless
 #'   `destination_indices = FALSE`. With `output_file` or `spatial_output_file` the results are written to a file and an
 #'   invisible [pst_result_file] descriptor is returned.
 #' @seealso [axial_graph()], [network_reach()], [analysis_radius()]

@@ -15,7 +15,7 @@ test_that("Network Integration matches the independent pinned upstream oracle", 
   g <- axial_graph(reference$lines)
   result <- network_integration(g)
   expect_s3_class(result, "data.frame")
-  expect_identical(names(result), c("line_id", "ni_s_rg", "nc_s_rg", "td_s_rg"))
+  expect_identical(names(result), c("line_id", "ni_s_g", "nc_s_g", "td_s_g"))
   expect_identical(result$line_id, 1:5)
   expect_type(pick(result, "^ni_"), "double")
   expect_type(pick(result, "^nc_"), "integer")
@@ -56,7 +56,7 @@ test_that("the upstream step-radius oracle holds on the same persistent graph", 
   # An explicit step limit is named by the limit rather than the "global" token,
   # so only the values (not the column names) are identical to the unlimited run.
   limited <- network_integration(g, steps = 2147483647)
-  expect_match(names(limited)[[2L]], "^ni_s_rs2147483647$")
+  expect_match(names(limited)[[2L]], "^ni_s_s2147483647$")
   expect_identical(unname(as.list(limited)), unname(as.list(original)))
   expect_identical(g$ptr, pointer)
   expect_identical(graph_lifecycle(), before) # Analysis does not create/free owners.

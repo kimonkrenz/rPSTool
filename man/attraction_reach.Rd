@@ -89,7 +89,7 @@ omit it.}
 \value{
 A data frame with one-based \code{origin_id} and \code{ar_...} (attraction reach) or \code{ad_...} (attraction distance)
 (doubles widened from PST's single precision), named as described in \link{result_column_names} (for example
-\code{ar_w_rw800}). \code{attraction_distance()} also returns the integer destination index \code{di_...} unless
+\code{ar_w_w800}). \code{attraction_distance()} also returns the integer destination index \code{di_...} unless
 \code{destination_indices = FALSE}. With \code{output_file} or \code{spatial_output_file} the results are written to a file and an
 invisible \link{pst_result_file} descriptor is returned.
 }

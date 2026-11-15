@@ -45,7 +45,7 @@ test_that("multi-radius and multi-normalisation columns equal the direct pinned-
       col <- function(role, norm = NA_character_) mcol(out, role, i, norm)
       # Independent of the manifest: the radius token in the real column name must be this radius value
       # (written with "p" for the decimal point), so a self-consistent but wrong manifest cannot pass.
-      expect_true(any(grepl(paste0("_r", c(straight = "l", walking = "w", steps = "s", angular = "a")[[fam$vary]],
+      expect_true(any(grepl(paste0("_", c(straight = "l", walking = "w", steps = "s", angular = "a")[[fam$vary]],
                                    sub("\\.", "p", format(fam$values[[i]], scientific = FALSE, trim = TRUE)), "(_|$)"),
                             names(out))), info = paste(fam$vary, fam$values[[i]]))
       expect_identical(col("node_count"), as.integer(unlist(run$counts)))
@@ -80,7 +80,7 @@ test_that("native NaN/Inf survive the file route of a multi-radius call unchange
   radius <- analysis_radius(walking = c(1e19, 6e18))
   frame <- rPSTool::angular_integration(g, radius = radius, weigh_by_length = TRUE, normalization = c("hillier", "turner"))
   nonfinite_cols <- setdiff(names(frame)[vapply(frame, function(x) any(!is.finite(x)), NA)], "segment_id")
-  expect_true("ai_a_rw10000000000000000000_wl_h" %in% nonfinite_cols)
+  expect_true("ai_w10000000000000000000_wl_h" %in% nonfinite_cols)
   out <- file.path(dir, "out.fgb")
   angular_integration(g, radius = radius, weigh_by_length = TRUE, normalization = c("hillier", "turner"), spatial_output_file = out)
   back <- sf::st_drop_geometry(sf::st_read(out, quiet = TRUE))

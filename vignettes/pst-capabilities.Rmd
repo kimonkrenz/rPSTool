@@ -10,7 +10,7 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(rPSTool)
-# Result columns are named by what they hold, e.g. "ac_a_rw25_wl_c" (Angular Choice, angular distance, walking radius 25,
+# Result columns are named by what they hold, e.g. "ac_w25_wl_c" (Angular Choice, angular distance, walking radius 25,
 # length-weighted, syntax-normalised). `pick()` selects a column by a pattern on that name instead of by position.
 pick <- function(x, pattern) {
   hit <- grep(pattern, names(x))

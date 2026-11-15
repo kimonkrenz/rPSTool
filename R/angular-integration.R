@@ -49,12 +49,12 @@
 #'   see [pst_result_file].
 #' @return With a single radius and normalisation, a data frame in segment order with:
 #'   * `segment_id`: one-based identifier,
-#'   * `ai_a_<radius>[_wl]_<norm>[...]`: the normalised score (`t` Turner, `a` NAIN, `h` Hillier),
+#'   * `ai_<radius>[_wl]_<norm>[...]`: the normalised score (`t` Turner, `a` NAIN, `h` Hillier),
 #'   * `nc_...`: integer number of segments reached, including the origin,
 #'   * `td_...`: summed angular depth, and
 #'   * `tw_...` and `tdw_...` in weighted calls or with `weight_outputs = TRUE`.
 #'
-#'   For example `ai_a_rw3000_t`, `nc_a_rw3000` and `td_a_rw3000` for a walking radius of 3000 and Turner normalisation.
+#'   For example `ai_w3000_t`, `nc_w3000` and `td_w3000` for a walking radius of 3000 and Turner normalisation.
 #'   The names are described in [result_column_names].
 #'
 #'   Numeric columns are doubles widened from PST's single precision. For several radii or normalisations the

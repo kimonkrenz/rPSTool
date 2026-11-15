@@ -110,24 +110,24 @@ test_that("Angular Choice: every multi column equals the scalar call", {
     }
   }
   m <- attr(rPSTool::angular_choice(g, analysis_radius(walking = c(5, 9)), normalization = c("syntax", "turner")), "rpst_manifest")
-  expect_identical(m$columns$name[1:5], c("ac_a_rw5_n", "nc_a_rw5", "td_a_rw5", "ac_a_rw5_c", "ac_a_rw5_t"))
+  expect_identical(m$columns$name[1:5], c("ac_w5_n", "nc_w5", "td_w5", "ac_w5_c", "ac_w5_t"))
   expect_identical(m$columns$radius, rep(1:2, each = 5))
 })
 
 test_that("Angular Choice: scalar calls keep their schema; length-one vectors are scalar; several norms alone use the multi schema", {
   g <- mr_graph()
   scalar <- angular_choice(g, analysis_radius(walking = 12), normalization = "syntax")
-  expect_identical(names(scalar), c("segment_id", "ac_a_rw12_n", "nc_a_rw12", "td_a_rw12", "ac_a_rw12_c"))
+  expect_identical(names(scalar), c("segment_id", "ac_w12_n", "nc_w12", "td_w12", "ac_w12_c"))
   expect_null(attr(scalar, "rpst_manifest"))
   expect_identical(angular_choice(g, analysis_radius(walking = c(12)), normalization = c("syntax")), scalar)
-  expect_identical(names(angular_choice(g)), c("segment_id", "ac_a_rg_n", "nc_a_rg", "td_a_rg"))
+  expect_identical(names(angular_choice(g)), c("segment_id", "ac_g_n", "nc_g", "td_g"))
   one_radius <- angular_choice(g, analysis_radius(walking = 12, angular = 180), normalization = c("syntax", "turner"))
-  expect_identical(names(one_radius), c("segment_id", "ac_a_rw12_ra180_n", "nc_a_rw12_ra180", "td_a_rw12_ra180",
-                                        "ac_a_rw12_ra180_c", "ac_a_rw12_ra180_t"))
+  expect_identical(names(one_radius), c("segment_id", "ac_w12_a180_n", "nc_w12_a180", "td_w12_a180",
+                                        "ac_w12_a180_c", "ac_w12_a180_t"))
   expect_identical(mcol(one_radius, "normalized", 1L, "syntax"),
                    pick(angular_choice(g, analysis_radius(walking = 12, angular = 180), normalization = "syntax"), re_ac_norm))
   none <- angular_choice(g, analysis_radius(walking = c(3, 4)), normalization = c("none", "none")[1])
-  expect_identical(names(none), c("segment_id", "ac_a_rw3_n", "nc_a_rw3", "td_a_rw3", "ac_a_rw4_n", "nc_a_rw4", "td_a_rw4"))
+  expect_identical(names(none), c("segment_id", "ac_w3_n", "nc_w3", "td_w3", "ac_w4_n", "nc_w4", "td_w4"))
   expect_error(angular_choice(g, normalization = c("syntax", "syntax")), "duplicates")
   expect_error(angular_choice(g, normalization = c("syntax", "bogus")), "one or more of")
   expect_error(angular_choice(g, normalization = character()), "normalization must be one of")
@@ -163,12 +163,12 @@ test_that("Angular Integration: every multi column equals the scalar call", {
     expect_identical(attr(multi, "rpst_manifest")$columns$normalization[1:3], norms)
   }
   scalar <- angular_integration(g, radius = analysis_radius(walking = 6), normalization = "syntax")
-  expect_identical(names(scalar), c("segment_id", "ai_a_rw6_a", "nc_a_rw6", "td_a_rw6"))
+  expect_identical(names(scalar), c("segment_id", "ai_w6_a", "nc_w6", "td_w6"))
   expect_identical(angular_integration(g, radius = analysis_radius(walking = 6), normalization = c("syntax")), scalar)
   steps_multi <- angular_integration(g, radius = analysis_radius(steps = c(2, 1)), normalization = c("turner", "syntax"))
   expect_identical(mcol(steps_multi, "integration", 2L, "turner"), pick(angular_integration(g, steps = 1), "^ai_"))
   several_norms <- angular_integration(g, steps = 2, normalization = c("turner", "hillier"))
-  expect_identical(names(several_norms), c("segment_id", "ai_a_rs2_t", "ai_a_rs2_h", "nc_a_rs2", "td_a_rs2"))
+  expect_identical(names(several_norms), c("segment_id", "ai_s2_t", "ai_s2_h", "nc_s2", "td_s2"))
   expect_error(angular_integration(g, steps = 2, radius = analysis_radius(walking = c(1, 2))), "not both")
   expect_error(angular_integration(g, normalization = c("turner", "turner")), "duplicates")
   expect_error(angular_integration(g, normalization = c("none", "turner")), "one or more of")
@@ -182,8 +182,8 @@ test_that("Zero radii, vector-of-length-one and requested order behave like the 
     expect_identical(mcol(m, "normalized", i, "turner"), pick(ref, re_ac_norm))
   }
   rev_m <- angular_choice(g, analysis_radius(walking = c(3, 8, 0)), normalization = c("standard", "turner"))
-  expect_identical(col_named(rev_m, "ac_a_rw8_n"), col_named(m, "ac_a_rw8_n"))
-  expect_identical(names(rev_m)[2], "ac_a_rw3_n")
+  expect_identical(col_named(rev_m, "ac_w8_n"), col_named(m, "ac_w8_n"))
+  expect_identical(names(rev_m)[2], "ac_w3_n")
 })
 
 test_that("PST runs once per radius, never once per normalisation; normalisers are the exported ones", {
@@ -280,6 +280,9 @@ test_that("FlatGeobuf spatial output holds one combined table equal to the in-me
   cols <- jsonlite::fromJSON(meta[["rpst:columns"]], simplifyVector = FALSE)
   expect_identical(vapply(cols, function(x) x$name, ""), setdiff(names(frame), "segment_id"))
   expect_equal(vapply(cols, function(x) x$radius, 1), rep(1:3, each = 5))
+  # the name omits the angular distance; the manifest keeps it for every column, together with the radius token
+  expect_identical(vapply(cols, function(x) x$distance, ""), rep("a", length(cols)))
+  expect_true(all(grepl("^w[0-9p]+_a180$", vapply(cols, function(x) x$radius_tag, ""))))
   expect_identical(meta[["rpst:pst_commit"]], unname(rPSTool:::.pst_engine_pin()[["pst_commit"]]))
   params <- jsonlite::fromJSON(meta[["rpst:parameters"]], simplifyVector = FALSE)
   expect_equal(unlist(params$radius$walking), c(25, 10, 60)); expect_identical(unlist(params$normalization), norms)
@@ -295,31 +298,31 @@ test_that("FlatGeobuf spatial output holds one combined table equal to the in-me
   angular_choice(g, analysis_radius(walking = 25), normalization = "syntax", spatial_output_file = out3)
   expect_identical(mr_fgb_meta(out3)[["rpst:schema"]], "1")
   expect_identical(vapply(jsonlite::fromJSON(mr_fgb_meta(out3)[["rpst:columns"]], simplifyVector = FALSE), function(x) x$name, ""),
-                   c("ac_a_rw25_n", "nc_a_rw25", "td_a_rw25", "ac_a_rw25_c"))
+                   c("ac_w25_n", "nc_w25", "td_w25", "ac_w25_c"))
 })
 
 test_that("a source column with a result's name needs overwrite = TRUE; earlier columns are kept as ordinary attributes", {
   skip_multi_fgb()
   dir <- so_dir(); on.exit(unlink(dir, recursive = TRUE))
   m <- so_segments(20)
-  attrs <- so_attributes(20); attrs$ac_a_rw25_n <- 1:20; attrs$nc_a_rw10 <- 1:20
+  attrs <- so_attributes(20); attrs$ac_w25_n <- 1:20; attrs$nc_w10 <- 1:20
   src <- so_write_fgb(file.path(dir, "net.fgb"), m, attrs)
   before <- so_md5(src)
   g <- segment_graph(src)
   expect_error(rPSTool::angular_choice(g, analysis_radius(walking = c(25, 10)), spatial_output_file = file.path(dir, "o.fgb")),
-               "already exist in the source: ac_a_rw25_n, nc_a_rw10")
+               "already exist in the source: ac_w25_n, nc_w10")
   expect_false(file.exists(file.path(dir, "o.fgb")))
   res <- rPSTool::angular_choice(g, analysis_radius(walking = c(25, 10)), spatial_output_file = file.path(dir, "o.fgb"), overwrite = TRUE)
-  expect_setequal(res$replaced, c("ac_a_rw25_n", "nc_a_rw10"))
+  expect_setequal(res$replaced, c("ac_w25_n", "nc_w10"))
   expect_identical(so_md5(src), before)
   back <- so_read(file.path(dir, "o.fgb"), "flatgeobuf")
-  expect_identical(sum(back$names == "ac_a_rw25_n"), 1L)
-  expect_equal(as.numeric(back$attrs$ac_a_rw25_n), pick(angular_choice(g, analysis_radius(walking = 25)), re_ac_raw), tolerance = 0)
+  expect_identical(sum(back$names == "ac_w25_n"), 1L)
+  expect_equal(as.numeric(back$attrs$ac_w25_n), pick(angular_choice(g, analysis_radius(walking = 25)), re_ac_raw), tolerance = 0)
   # chain: a second run with different radii keeps the first run's columns as ordinary attributes
   res2 <- rPSTool::angular_choice(segment_graph(file.path(dir, "o.fgb")), analysis_radius(walking = c(25, 99)),
                              spatial_output_file = file.path(dir, "o2.fgb"), overwrite = TRUE)
-  expect_true(all(c("ac_a_rw10_n", "ac_a_rw25_n", "ac_a_rw99_n") %in% so_read(file.path(dir, "o2.fgb"), "flatgeobuf")$names))
-  expect_false("ac_a_rw10_n" %in% res2$columns[res2$columns %in% c("ac_a_rw99_n")])
+  expect_true(all(c("ac_w10_n", "ac_w25_n", "ac_w99_n") %in% so_read(file.path(dir, "o2.fgb"), "flatgeobuf")$names))
+  expect_false("ac_w10_n" %in% res2$columns[res2$columns %in% c("ac_w99_n")])
 })
 
 test_that("a mid-sequence failure publishes nothing and leaves an existing destination untouched", {
@@ -398,7 +401,7 @@ test_that("file-backed multi-radius calls record fixed straight / steps restrict
       sargs <- list(g, radius = first, angle_threshold = 25, angle_precision = 4)
       scalar <- if (analysis == "choice") angular_choice(g, first, normalization = "turner", angle_threshold = 25, angle_precision = 4)
                 else angular_integration(g, radius = first, weigh_by_length = TRUE, normalization = "turner", angle_threshold = 25, angle_precision = 4)
-      first_name <- paste0(if (analysis == "choice") "ac_a_" else "ai_a_", rPSTool:::.pst_nm_radius(first),
+      first_name <- paste0(if (analysis == "choice") "ac_" else "ai_", rPSTool:::.pst_nm_radius(first),
                            if (analysis == "choice") "_t_at25_ap4" else "_wl_t_at25_ap4")
       expect_identical(frame[[first_name]], if (analysis == "choice") pick(scalar, re_ac_norm) else pick(scalar, "^ai_"))
     }
@@ -407,7 +410,7 @@ test_that("file-backed multi-radius calls record fixed straight / steps restrict
   h <- mr_graph()
   a <- rPSTool::angular_choice(h, analysis_radius(walking = c(40, 15)), normalization = c("turner", "syntax"))
   b <- rPSTool::angular_choice(h, analysis_radius(walking = c(40, 15)), normalization = c("turner", "syntax"), angle_threshold = 60, angle_precision = 9)
-  expect_false(identical(col_named(a, "td_a_rw40"), col_named(b, "td_a_rw40_at60_ap9")))
+  expect_false(identical(col_named(a, "td_w40"), col_named(b, "td_w40_at60_ap9")))
 })
 
 test_that("file output of the multi-result route is available on every platform", {

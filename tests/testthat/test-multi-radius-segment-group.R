@@ -63,7 +63,7 @@ test_that("missing outputs are decided per radius: no-node graphs are NA everywh
   }
   written <- segment_group_integration(sg_isolated(), analysis_radius(steps = c(1, 2)))
   expect_false(any(is.na(unlist(written)) & !is.nan(unlist(written))))   # written NaN/Inf/-1/0 are values, never missing
-  expect_true(any(is.nan(written$gi_rs1)) && any(is.infinite(written$gi_rs2)))
+  expect_true(any(is.nan(written$gi_s1)) && any(is.infinite(written$gi_s2)))
 })
 
 test_that("the pinned-PST fixture networks give scalar-equal multi-radius results (finite, NaN, Inf, -1 and 0 values)", {
@@ -84,10 +84,10 @@ test_that("a single radius or a one-element vector keeps the scalar schema", {
   one <- segment_group_integration(g, analysis_radius(steps = 2))
   expect_null(attr(one, "rpst_manifest"))
   expect_identical(one, segment_group_integration(g, analysis_radius(steps = c(2))))
-  expect_identical(names(one), c("group_id", "gi_rs2", "nc_rs2", "td_rs2"))
+  expect_identical(names(one), c("group_id", "gi_s2", "nc_s2", "td_s2"))
   multi <- segment_group_integration(g, analysis_radius(steps = c(2, 3)))
-  expect_identical(names(multi), c("group_id", "gi_rs2", "nc_rs2", "td_rs2", "gi_rs3", "nc_rs3", "td_rs3"))
-  expect_identical(multi$gi_rs2, one$gi_rs2)
+  expect_identical(names(multi), c("group_id", "gi_s2", "nc_s2", "td_s2", "gi_s3", "nc_s3", "td_s3"))
+  expect_identical(multi$gi_s2, one$gi_s2)
   manifest <- attr(multi, "rpst_manifest")
   expect_identical(manifest$columns$radius, rep(1:2, each = 3L))
   expect_identical(manifest$columns$role, rep(c("integration", "node_count", "total_depth"), 2L))
@@ -136,7 +136,7 @@ test_that("PST runs once per radius and a failure on a later radius leaves the g
   sg_fail_after(-1)
   expect_identical(sg_counts(), 2)
   after <- segment_group_integration(g, analysis_radius(steps = c(1, 2)))
-  expect_identical(after$gi_rs1, segment_group_integration(g, analysis_radius(steps = 1))$gi_rs1)
+  expect_identical(after$gi_s1, segment_group_integration(g, analysis_radius(steps = 1))$gi_s1)
   expect_identical(.Call(rPSTool:::C_rpst_segment_group_graph_info, g$ptr), 7L)
 })
 

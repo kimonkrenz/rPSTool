@@ -49,9 +49,9 @@ test_that("every line column equals the scalar call, in the supplied order, with
     expect_false(anyDuplicated(names(multi)) > 0)
   }
   m <- network_integration(g, radius = ni_steps(3, 1, 2))
-  expect_identical(names(m), c("line_id", "ni_s_rs3", "nc_s_rs3", "td_s_rs3", "ni_s_rs1", "nc_s_rs1", "td_s_rs1",
-                               "ni_s_rs2", "nc_s_rs2", "td_s_rs2"))
-  expect_identical(vapply(m, typeof, "")[2:4], c(ni_s_rs3 = "double", nc_s_rs3 = "integer", td_s_rs3 = "double"))
+  expect_identical(names(m), c("line_id", "ni_s_s3", "nc_s_s3", "td_s_s3", "ni_s_s1", "nc_s_s1", "td_s_s1",
+                               "ni_s_s2", "nc_s_s2", "td_s_s2"))
+  expect_identical(vapply(m, typeof, "")[2:4], c(ni_s_s3 = "double", nc_s_s3 = "integer", td_s_s3 = "double"))
 })
 
 test_that("scalar calls keep the scalar schema; a one-element steps vector is a scalar call", {
@@ -59,10 +59,10 @@ test_that("scalar calls keep the scalar schema; a one-element steps vector is a 
   expect_null(attr(network_integration(g), "rpst_manifest"))
   expect_null(attr(network_integration(g, steps = 2), "rpst_manifest"))
   expect_null(attr(network_integration(g, radius = analysis_radius(steps = 2)), "rpst_manifest"))
-  expect_identical(names(network_integration(g, steps = 2)), c("line_id", "ni_s_rs2", "nc_s_rs2", "td_s_rs2"))
+  expect_identical(names(network_integration(g, steps = 2)), c("line_id", "ni_s_s2", "nc_s_s2", "td_s_s2"))
   expect_identical(network_integration(g, radius = ni_steps(2)), network_integration(g, steps = 2))
-  expect_identical(names(network_integration(g)), c("line_id", "ni_s_rg", "nc_s_rg", "td_s_rg"))
-  expect_identical(names(network_integration(g, junctions = TRUE)$junctions), c("junction_id", "x", "y", "nj_s_rg"))
+  expect_identical(names(network_integration(g)), c("line_id", "ni_s_g", "nc_s_g", "td_s_g"))
+  expect_identical(names(network_integration(g, junctions = TRUE)$junctions), c("junction_id", "x", "y", "nj_s_g"))
 })
 
 test_that("junction results: shared coordinates and one score column per radius equal the scalar junction tables", {
@@ -73,7 +73,7 @@ test_that("junction results: shared coordinates and one score column per radius 
   expect_identical(multi$lines, network_integration(g, radius = ni_steps(steps)))
   scalar <- lapply(steps, function(s) network_integration(g, steps = s, junctions = TRUE))
   j <- multi$junctions
-  expect_identical(names(j), c("junction_id", "x", "y", "nj_s_rs1", "nj_s_rs3", "nj_s_rs2"))
+  expect_identical(names(j), c("junction_id", "x", "y", "nj_s_s1", "nj_s_s3", "nj_s_s2"))
   expect_identical(j$junction_id, seq_len(nrow(j)))
   expect_gt(nrow(j), 0L)
   for (i in seq_along(steps)) {
@@ -98,7 +98,7 @@ test_that("junction results: shared coordinates and one score column per radius 
   flat <- axial_graph(rbind(c(0, 0, 3, 0), c(0, 5, 3, 5)))
   none <- network_integration(flat, radius = ni_steps(1, 2), junctions = TRUE)
   expect_identical(nrow(none$junctions), 0L)
-  expect_identical(names(none$junctions), c("junction_id", "x", "y", "nj_s_rs1", "nj_s_rs2"))
+  expect_identical(names(none$junctions), c("junction_id", "x", "y", "nj_s_s1", "nj_s_s2"))
   expect_identical(nrow(network_integration(flat, steps = 1, junctions = TRUE)$junctions), 0L)
   # junction_output = "sf" still needs junctions = TRUE
   expect_error(network_integration(g, radius = ni_steps(1, 2), junction_output = "sf"), "requires junctions = TRUE")
@@ -162,8 +162,8 @@ test_that("junction sf output of a multi-radius call carries a projected CRS, al
   expect_identical(sf::st_crs(multi$junctions), sf::st_crs(scalar$junctions))
   expect_identical(sf::st_crs(multi$junctions)$wkt, sf::st_crs(scalar$junctions)$wkt)
   expect_identical(sf::st_coordinates(multi$junctions), sf::st_coordinates(scalar$junctions))
-  expect_identical(multi$junctions[["nj_s_rs3"]], scalar$junctions[["nj_s_rs3"]])
-  expect_identical(names(multi$junctions), c("junction_id", "nj_s_rs1", "nj_s_rs3", "nj_s_rs2", "geometry"))
+  expect_identical(multi$junctions[["nj_s_s3"]], scalar$junctions[["nj_s_s3"]])
+  expect_identical(names(multi$junctions), c("junction_id", "nj_s_s1", "nj_s_s3", "nj_s_s2", "geometry"))
   # zero crossings: two disjoint lines in the same CRS
   src <- so_write_fgb(file.path(dir, "flat.fgb"), rbind(c(100, 200, 103, 200), c(100, 205, 103, 205)))
   flat <- axial_graph(src)
@@ -171,7 +171,7 @@ test_that("junction sf output of a multi-radius call carries a projected CRS, al
   scalar_none <- network_integration(flat, steps = 1, junctions = TRUE, junction_output = "sf")
   expect_s3_class(none$junctions, "sf")
   expect_identical(nrow(none$junctions), 0L)
-  expect_identical(names(none$junctions), c("junction_id", "nj_s_rs1", "nj_s_rs2", "geometry"))
+  expect_identical(names(none$junctions), c("junction_id", "nj_s_s1", "nj_s_s2", "geometry"))
   expect_identical(sf::st_crs(none$junctions)$epsg, 32630L)
   expect_identical(sf::st_crs(none$junctions), sf::st_crs(scalar_none$junctions))
   expect_identical(nrow(none$lines), 2L)

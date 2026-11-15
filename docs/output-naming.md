@@ -10,21 +10,21 @@ measure:     <analysis>_<distance>_<radius>[_<weight>][_<normalisation>][_<param
 diagnostic:  <diagnostic>_<distance>_<radius>[_<weight>][_<parameters>]
 ```
 
-All names are lower case with `_` separators. A component that does not apply to an analysis is omitted. A scalar call and a
-multi-radius call name the same calculation identically (`ai_a_rw3000_t` either way).
+All names are lower case with `_` separators. A component that does not apply to an analysis is omitted. Angular Integration and Angular Choice also omit the distance component, because their distance is fixed by the analysis (`ai_w3000_t`, `nc_w3000`); analyses where the distance is a choice keep its code (`nb_a_w800_n` is Network Betweenness with angular distance). The omission only shortens the name: the `rpst:columns` manifest still records `distance` `a` for every angular column. A scalar call and a
+multi-radius call name the same calculation identically (`ai_w3000_t` either way).
 
 ## Codes
 
 | Component | Codes |
 |---|---|
 | Analysis | `nr` Network Reach (no measure column; see diagnostics), `ni` Network Integration, `nj` junction score, `nb` Network Betweenness, `at` Attraction Betweenness (`network_betweenness()` with `attraction_points`), `ai` Angular Integration, `ac` Angular Choice (PST's Angular Betweenness), `ar` Attraction Reach, `ad` Attraction Distance, `od` Origin-Destination Betweenness, `gi` segment-group integration |
-| Distance | `a` angular, `w` walking, `s` steps, `l` straight line, `am` axmeter, `d` custom per-line cost (`attraction_distance(distance = "weights")`). Omitted for Network Reach, segment groups and `attraction_reach(distance = "none")` (zero cost) |
-| Radius | `rl`, `rw`, `rs`, `ra`, `ram` followed by the full value (`rw3000`, `rs3`, `rw0p5`); every active restriction in the order straight, walking, steps, angular, axmeter (`rl500_rw400_ra90`); `rg` when unrestricted. A decimal point is `p`; thousands are never abbreviated. Values use the shortest decimal that reads back as the same single-precision number PST uses |
+| Distance | `a` angular, `w` walking, `s` steps, `l` straight line, `am` axmeter, `d` custom per-line cost (`attraction_distance(distance = "weights")`). Omitted for Network Reach, segment groups, `attraction_reach(distance = "none")` (zero cost), and for Angular Integration and Angular Choice, whose shortest-path distance is always angular (see below) |
+| Radius | `l`, `w`, `s`, `a`, `am` followed by the full value (`w3000`, `s3`, `w0p5`); every active restriction in the order straight, walking, steps, angular, axmeter (`l500_w400_a90`); `g` (global) when unrestricted. A decimal point is `p`; thousands are never abbreviated. Values use the shortest decimal that reads back as the same single-precision number PST uses |
 | Weight | none when unweighted; `wl` length weighting; `w<name>` custom weights, named after the R object or data-frame column passed; `wo<name>`/`wd<name>` origin and destination weights of `od_betweenness()` |
-| Normalisation | `t` Turner, `a` NAIN (Angular Integration `syntax`), `c` NACH (Angular Choice `syntax`), `h` Hillier, `s` standard, `f` Freeman, `y` Network Betweenness `syntax`, `n` raw. Only where normalisation is a dimension of the analysis (`ac`, `ai`, `nb`/`at`) |
+| Normalisation | `t` Turner, `a` NAIN (Angular Integration `syntax`), `c` NACH (Angular Choice `syntax`), `h` Hillier, `s` standard, `f` Freeman, `n` raw. `c` is the NACH transformation (`normalization = "syntax"`) of Angular Choice and of Network and Attraction Betweenness. Only where normalisation is a dimension of the analysis (`ac`, `ai`, `nb`/`at`) |
 | Diagnostic | `nc` node count, `td` total depth, `tw` total weight, `tdw` total depth weight, `rc` reached count, `rln` reached length, `rca` reached area, `di` destination index; `anc`, `atd` node count and total depth of Attraction Betweenness |
 
-Network Betweenness `syntax` is `log10(score + 1) / log10(2 + total_depth)` (`PSTABetweennessSyntaxNormalize`). It is the same transformation as Angular Choice's NACH but is applied to an axial measure, so it has its own code.
+Network Betweenness `syntax` is `log10(score + 1) / log10(2 + total_depth)` (`PSTABetweennessSyntaxNormalize`). It is the same transformation as Angular Choice's NACH, applied to an axial measure, and uses the same code `c`.
 
 ## Non-default parameters
 
@@ -81,19 +81,19 @@ only: reusing it for different values is not detected, and the collision rules a
 
 | Call | Columns |
 |---|---|
-| `angular_integration(g, radius = analysis_radius(walking = 3000))` | `ai_a_rw3000_t`, `nc_a_rw3000`, `td_a_rw3000` |
-| `angular_integration(g, steps = 3, weigh_by_length = TRUE, normalization = "syntax")` | `ai_a_rs3_wl_a`, `nc_a_rs3`, `td_a_rs3`, `tw_a_rs3_wl`, `tdw_a_rs3_wl` |
-| `angular_integration(g, steps = 3, weight_outputs = TRUE)` (unweighted) | `ai_a_rs3_t`, `nc_a_rs3`, `td_a_rs3`, `tw_a_rs3`, `tdw_a_rs3` |
-| `angular_choice(g, analysis_radius(walking = 3000), normalization = "syntax", angle_threshold = 12)` | `ac_a_rw3000_n_at12`, `nc_a_rw3000_at12`, `td_a_rw3000_at12`, `ac_a_rw3000_c_at12` |
-| `angular_choice(g, analysis_radius(walking = 3000, steps = 3))` | `ac_a_rw3000_rs3_n`, … |
-| `network_integration(a, steps = 3)` | `ni_s_rs3`, `nc_s_rs3`, `td_s_rs3` |
-| `network_reach(a, analysis_radius(walking = 400))` | `rc_rw400`, `rln_rw400`, `rca_rw400` |
-| `network_betweenness(a, distance = "walking", radius = analysis_radius(walking = 800), weights = population, normalization = "freeman")` | `nb_w_rw800_wpopulation_n`, `nc_w_rw800_wpopulation`, `td_w_rw800_wpopulation`, `nb_w_rw800_wpopulation_f` |
-| the same with `attraction_points = pts` | `at_w_rw800_wpopulation_n`, `anc_w_rw800_wpopulation`, `atd_w_rw800_wpopulation`, … |
-| `attraction_reach(a, pts, distance = "walking", radius = analysis_radius(walking = 800))` | `ar_w_rw800` |
-| `attraction_distance(a, pts, distance = "weights", line_weights = cost)` | `ad_d_rg_wcost`, `di_d_rg_wcost` |
-| `od_betweenness(a, origins, radius = analysis_radius(walking = 800))` | `od_w_rw800` |
-| `segment_group_integration(gg, analysis_radius(walking = 1000))` | `gi_rw1000`, `nc_rw1000`, `td_rw1000` |
+| `angular_integration(g, radius = analysis_radius(walking = 3000))` | `ai_w3000_t`, `nc_w3000`, `td_w3000` |
+| `angular_integration(g, steps = 3, weigh_by_length = TRUE, normalization = "syntax")` | `ai_s3_wl_a`, `nc_s3`, `td_s3`, `tw_s3_wl`, `tdw_s3_wl` |
+| `angular_integration(g, steps = 3, weight_outputs = TRUE)` (unweighted) | `ai_s3_t`, `nc_s3`, `td_s3`, `tw_s3`, `tdw_s3` |
+| `angular_choice(g, analysis_radius(walking = 3000), normalization = "syntax", angle_threshold = 12)` | `ac_w3000_n_at12`, `nc_w3000_at12`, `td_w3000_at12`, `ac_w3000_c_at12` |
+| `angular_choice(g, analysis_radius(walking = 3000, steps = 3))` | `ac_w3000_s3_n`, … |
+| `network_integration(a, steps = 3)` | `ni_s_s3`, `nc_s_s3`, `td_s_s3` |
+| `network_reach(a, analysis_radius(walking = 400))` | `rc_w400`, `rln_w400`, `rca_w400` |
+| `network_betweenness(a, distance = "walking", radius = analysis_radius(walking = 800), weights = population, normalization = "freeman")` | `nb_w_w800_wpopulation_n`, `nc_w_w800_wpopulation`, `td_w_w800_wpopulation`, `nb_w_w800_wpopulation_f` |
+| the same with `attraction_points = pts` | `at_w_w800_wpopulation_n`, `anc_w_w800_wpopulation`, `atd_w_w800_wpopulation`, … |
+| `attraction_reach(a, pts, distance = "walking", radius = analysis_radius(walking = 800))` | `ar_w_w800` |
+| `attraction_distance(a, pts, distance = "weights", line_weights = cost)` | `ad_d_g_wcost`, `di_d_g_wcost` |
+| `od_betweenness(a, origins, radius = analysis_radius(walking = 800))` | `od_w_w800` |
+| `segment_group_integration(gg, analysis_radius(walking = 1000))` | `gi_w1000`, `nc_w1000`, `td_w1000` |
 
 Successive analyses can be accumulated in one spatial dataset because their names differ: write the first result with
 `spatial_output_file`, then analyse the new file with another radius or measure and write it to a further file; the earlier
@@ -107,12 +107,13 @@ and radius, so the names carry a tag to keep them apart:
 * Without weights, and with positive line weights, `nb`'s node count and total depth equal those of the unweighted run: the
   origin set is every line, and the values do not depend on the weights. Every weighted origin whose effective weight is
   zero or negative is skipped by PST, which gives `NA` for those origins, so under such weights the diagnostics differ from
-  the unweighted run. The weight-tagged names (`nc_w_rw800_wpopulation`) therefore keep a weighted run's diagnostics apart
+  the unweighted run. The weight-tagged names (`nc_w_w800_wpopulation`) therefore keep a weighted run's diagnostics apart
   from the unweighted run's.
 * Attraction runs use the attraction points to decide which origins take part, so their node count and total depth differ
-  from `nb`'s for the same distance and radius. They are named `anc` and `atd` (`anc_w_rw800`, `atd_w_rw800`), with the
+  from `nb`'s for the same distance and radius. They are named `anc` and `atd` (`anc_w_w800`, `atd_w_w800`), with the
   `_w<name>` tag when attraction weights are supplied.
 
-Everything else that shares a diagnostic code is the same quantity: `nc` and `td` of Angular Integration, Angular Choice,
-Network Integration and segment-group integration differ by their distance and radius components, which are always part of
-the name.
+Everything else that shares a diagnostic code is the same quantity. `nc` and `td` of Network Integration carry their distance
+(`nc_s_s3`); those of Angular Integration and Angular Choice (`nc_w3000`) and of segment-group integration (`nc_w1000`) have none, so
+they are told apart by the analysis that produced the result table and by the manifest, not by the name. The latter two are
+never combined in one table (different graphs and identifiers).

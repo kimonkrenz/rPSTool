@@ -53,7 +53,7 @@
 #' @return With `junctions = FALSE`, a data frame with one row per input line, in the order of the lines
 #'   supplied to [axial_graph()]:
 #'   * `line_id`: one-based row index of the line,
-#'   * `ni_s_<radius>`: PST's integration score (for example `ni_s_rs3` within three steps, `ni_s_rg` unrestricted),
+#'   * `ni_s_<radius>`: PST's integration score (for example `ni_s_s3` within three steps, `ni_s_g` unrestricted),
 #'   * `nc_s_<radius>`: integer number of lines reached, including the line itself,
 #'   * `td_s_<radius>`: the sum of the topological steps to the reached lines.
 #'

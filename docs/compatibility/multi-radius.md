@@ -32,9 +32,9 @@ A character vector of distinct, valid, non-missing names from the analysis' **ex
 Angular Choice `none`, `standard`, `turner`, `syntax`; Angular Integration `turner`, `syntax`, `hillier`. Duplicates and
 unknown names are errors. Order is preserved.
 
-* Choice: `"none"` in a vector is accepted and contributes no column (the raw score `ac_a_<radius>[_wl]_n` is always retained, once per radius; it is still listed in `rpst:normalizations` as requested).
+* Choice: `"none"` in a vector is accepted and contributes no column (the raw score `ac_<radius>[_wl]_n` is always retained, once per radius; it is still listed in `rpst:normalizations` as requested).
 * Integration: its `normalization` selects which PST normaliser turns the count/depth (or weight/depth-weight) diagnostics into
-  the integration columns (`ai_...`); there is no raw-only mode. Each requested normaliser gives one `ai_a_<radius>[_wl]_<norm>` column per radius.
+  the integration columns (`ai_...`); there is no raw-only mode. Each requested normaliser gives one `ai_<radius>[_wl]_<norm>` column per radius.
 
 ### 1.3 Which schema?
 
@@ -58,11 +58,11 @@ run's arrays:
 
 Column names follow the scheme of [output naming](../output-naming.md). The radius component of a column name encodes the complete
 five-field configuration of its radius: every active restriction in the order straight, walking, steps, angular, axmeter
-(`rl`, `rw`, `rs`, `ra`, `ram` followed by the value), or `rg` when none is set. A value is the shortest decimal (1 to 9
+(`l`, `w`, `s`, `a`, `am` followed by the value), or `g` (global) when none is set. A value is the shortest decimal (1 to 9
 significant digits) that reads back to the same **native float** as the supplied number, written in plain fixed notation with `.`
-replaced by `p` (never an exponent, never a sign; `-0` is `0`); steps are exact integers. Examples: walking `500` gives `rw500`,
-`0.5` gives `rw0p5`, `0.1+0.2` gives `rw0p3`, steps `3` gives `rs3`, walking `12` with a fixed angular limit of `180` gives
-`rw12_ra180`.
+replaced by `p` (never an exponent, never a sign; `-0` is `0`); steps are exact integers. Examples: walking `500` gives `w500`,
+`0.5` gives `w0p5`, `0.1+0.2` gives `w0p3`, steps `3` gives `s3`, walking `12` with a fixed angular limit of `180` gives
+`w12_a180`.
 
 Fixed restrictions therefore appear in every column name as well as in the metadata, and the names of two radii differ only in the
 varying field. Values that collapse to one native float (or `0`/`-0`) are rejected earlier (§1.1), so the names are unique within a
@@ -76,18 +76,18 @@ radius order; within a radius, in this order:
 
 Angular Choice (`<radius>` = the radius component of 3.1):
 
-1. `ac_a_<radius>[_wl]_n` — raw score
-2. `nc_a_<radius>`, `td_a_<radius>`
-3. `tdw_a_<radius>_wl` — only if `weigh_by_length`
-4. `ac_a_<radius>[_wl]_<norm>` for each requested normalisation except `none`, in the requested order
+1. `ac_<radius>[_wl]_n` — raw score
+2. `nc_<radius>`, `td_<radius>`
+3. `tdw_<radius>_wl` — only if `weigh_by_length`
+4. `ac_<radius>[_wl]_<norm>` for each requested normalisation except `none`, in the requested order
 
 Angular Integration:
 
-1. `ai_a_<radius>[_wl]_<norm>` for each requested normalisation, in the requested order
-2. `nc_a_<radius>`, `td_a_<radius>`
-3. `tw_a_<radius>[_wl]`, `tdw_a_<radius>[_wl]` — only if `weigh_by_length` or `weight_outputs`
+1. `ai_<radius>[_wl]_<norm>` for each requested normalisation, in the requested order
+2. `nc_<radius>`, `td_<radius>`
+3. `tw_<radius>[_wl]`, `tdw_<radius>[_wl]` — only if `weigh_by_length` or `weight_outputs`
 
-Shared diagnostics appear once per radius, never once per normalisation. Types are the scalar types (counts int32, results
+The angular analyses omit the distance code from their names (it is always angular); their manifest entries still record `distance` `a`. Shared diagnostics appear once per radius, never once per normalisation. Types are the scalar types (counts int32, results
 float32 in files / double in data frames).
 
 A result column that has the name of a source attribute replaces it, and other result columns are appended, as for

@@ -30,9 +30,12 @@ First release.
 ## Result column names
 
 * Network-analysis measures and diagnostics use a consistent result-column naming scheme identifying the analysis, distance, radius,
-  weighting, normalisation and non-default analytical parameters: for example `ai_a_rw3000_t` (Angular Integration, angular distance,
-  walking radius 3000, Turner normalisation), `ac_a_rw3000_n` (raw Angular Choice) and `nc_a_rw3000` (node count).
+  weighting, normalisation and non-default analytical parameters: for example `ai_w3000_t` (Angular Integration, walking radius 3000, Turner normalisation; the angular distance is implied and omitted from the name), `ac_w3000_n` (raw Angular Choice) and `nc_w3000` (node count).
   Scalar and multi-radius calls name a calculation identically. See `?result_column_names` and `docs/output-naming.md`.
+* Names are shorter: the radius codes have no `r` prefix (`w3000`, `s3`, `l500_w400_a90`, `a90`, `am1000`) and an unrestricted radius is `g`;
+  Angular Integration and Angular Choice omit the distance code, because it is always angular (`ai_w3000_t`, `nc_w3000`; the manifest still
+  records `distance` `a`); and `normalization = "syntax"` of Network and Attraction Betweenness is suffix `c` (NACH), as in Angular Choice.
+  Only generated names change; values, column order and types do not.
 * Custom weights are named after the R object or literal data-frame column passed (`weights = population`, `weights = data$population`);
   anonymous vectors and calculations are errors raised before any calculation. See `?result_column_names`.
 * Result-column collisions with existing spatial-output source columns are checked before calculation. An exact-name collision requires

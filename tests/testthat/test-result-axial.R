@@ -128,7 +128,7 @@ test_that("Network Integration and Reach results equal the in-memory results and
   ni <- dget(test_path("fixtures", "network-integration-v3.3.2.R"))
   g <- axial_graph(ni$lines); graphs$ni <- g
   memory <- network_integration(g)
-  expect_identical(network_integration(g, output_file = file)$columns, c("line_id", "ni_s_rg", "nc_s_rg", "td_s_rg"))
+  expect_identical(network_integration(g, output_file = file)$columns, c("line_id", "ni_s_g", "nc_s_g", "td_s_g"))
   persisted <- rs_read(file)
   note("ni", rs_diff_tables(persisted, memory))
   expect_identical(pick(persisted, "^nc_"), ni$node_count)
@@ -195,7 +195,7 @@ test_that("non-finite and unreachable native values are stored as values, never 
   network_integration(g, steps = 0, output_file = file)
   persisted <- rs_read(file); rs_expect_same(persisted, memory)
   expect_true(all(is.nan(pick(persisted, "^ni_")) | pick(persisted, "^ni_") == -1 | is.infinite(pick(persisted, "^ni_"))))
-  expect_identical(rs_pq(file)$GetSchema()$GetFieldByName("ni_s_rs0")$nullable, FALSE)
+  expect_identical(rs_pq(file)$GetSchema()$GetFieldByName("ni_s_s0")$nullable, FALSE)
   # unreachable attraction distance keeps native -1 and the signed destination index -1
   far <- rbind(c(100, 100))
   memory <- attraction_distance(g, far, analysis_radius(walking = 1), distance = "walking")

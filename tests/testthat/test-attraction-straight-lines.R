@@ -86,7 +86,7 @@ test_that("multi-radius straight line Attraction Reach equals the geometry, the 
     multi <- NULL
     for (rep in 1:3) {
       m <- sl_reach(g, radii, sl_values)
-      expect_identical(names(m), c("origin_id", paste0("ar_l_rl", c("12", "2p5", "40", "0p5"), "_wattraction_values")))
+      expect_identical(names(m), c("origin_id", paste0("ar_l_l", c("12", "2p5", "40", "0p5"), "_wattraction_values")))
       for (i in seq_along(radii)) expect_identical(m[[i + 1L]], want[[i]], info = paste("workers", workers, "radius", radii[[i]]))
       if (!is.null(multi)) expect_identical(m, multi)                      # identical across repeated calls
       multi <- m
@@ -124,7 +124,7 @@ test_that("straight line Attraction Reach written through the native result stre
     }
     scalar <- file.path(dir, paste0("scalar-", workers, ".fgb"))
     attraction_reach(g, a, analysis_radius(straight = 15.37), "lines", "straight", spatial_output_file = scalar)
-    expect_identical(as.numeric(so_read(scalar, "flatgeobuf")$attrs[["ar_l_rl15p37"]]), multi[["ar_l_rl15p37"]])
+    expect_identical(as.numeric(so_read(scalar, "flatgeobuf")$attrs[["ar_l_l15p37"]]), multi[["ar_l_l15p37"]])
   })
 })
 
